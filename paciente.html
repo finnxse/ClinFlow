@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mi Visita — Salud Digna</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{overflow-x:hidden;width:100%}
+:root{
+  --lab:#2563EB;--lab-l:#EFF6FF;
+  --img:#16a34a;--img-l:#DCFCE7;
+  --opt:#D97706;--opt-l:#FFFBEB;
+  --nut:#DB2777;--nut-l:#FDF2F8;
+  --primary:#16a34a;--primary-d:#15803d;--primary-l:#dcfce7;
+  --accent:#22c55e;
+  --font:'Outfit',sans-serif;--mono:'DM Mono',monospace;
+}
+body{font-family:var(--font);font-size:15px;color:#0f2417;background:#f0fdf4;min-height:100vh;min-height:100dvh;width:100%;max-width:430px;margin:0 auto;overflow-x:hidden;position:relative;background-image:radial-gradient(circle at 10% 0%,#bbf7d030 0%,transparent 40%),radial-gradient(circle at 90% 100%,#a7f3d025 0%,transparent 45%)}
+
+/* ── STATUS BAR ── */
+.status-bar{height:44px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);display:flex;align-items:flex-end;padding:0 20px 8px;justify-content:space-between;font-size:12px;font-weight:600;color:#0f2417;font-family:var(--mono);border-bottom:1px solid #bbf7d0}
+.status-bar-right{display:flex;gap:6px;align-items:center}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,#fff 0%,#f0fdf4 100%);padding:18px 22px 16px;border-bottom:1px solid #bbf7d0;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#22c55e18,transparent 70%)}
+.clinic-name{font-size:10px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.15em;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.clinic-name::before{content:'✦';font-size:8px}
+.greeting{font-size:26px;font-weight:700;color:#0f2417;line-height:1.2;letter-spacing:-.3px}
+.subgreeting{font-size:14px;color:#4a7c59;margin-top:5px;font-weight:500}
+
+/* ── STATUS CARD ── */
+.status-card{margin:16px 16px 0;border-radius:18px;padding:18px;border:2px solid transparent;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.status-card-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#4a7c59;margin-bottom:8px;font-family:var(--mono)}
+.status-area{font-size:18px;font-weight:700;color:#0f2417;display:flex;align-items:center;gap:10px;line-height:1.3}
+.status-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+.status-sub{font-size:13px;color:#4a7c59;margin-top:5px;margin-left:21px;font-weight:500}
+.timer-wrap{margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,.08)}
+.timer-val{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:#0f2417;font-family:var(--mono)}
+.timer-lbl{font-size:11px;color:#4a7c59;margin-top:3px;font-style:italic}
+
+/* ── NOTIF ── */
+.notif{margin:12px 16px 0;border-radius:14px;padding:13px 16px;background:#fff0f0;border:2px solid #fca5a5;display:none}
+.notif.show{display:block}
+.notif-title{font-size:13px;font-weight:700;color:#dc2626;display:flex;align-items:center;gap:7px}
+.notif-body{font-size:12px;color:#ef4444;margin-top:5px;line-height:1.6;opacity:.9}
+
+/* ── ROUTE ── */
+.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--primary);padding:18px 22px 10px;display:flex;align-items:center;gap:6px}
+.section-title::before{content:'';display:inline-block;width:3px;height:12px;background:var(--accent);border-radius:2px}
+.route-wrap{padding:0 16px 28px}
+.route-step{display:flex;gap:14px;align-items:stretch}
+.step-left{display:flex;flex-direction:column;align-items:center;width:30px;flex-shrink:0}
+.step-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;font-family:var(--mono)}
+.step-line{flex:1;width:2px;margin:4px auto;border-radius:1px;background:#bbf7d0}
+.step-right{flex:1;padding-bottom:20px}
+.step-name{font-size:15px;font-weight:600;color:#0f2417}
+.step-sub{font-size:13px;color:#4a7c59;margin-top:3px;font-weight:500}
+.step-badge{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;font-family:var(--mono)}
+.step-done .step-name{color:#86b898;text-decoration:line-through}
+.step-done .step-sub{color:#a3d9b4}
+
+/* ── WAITING STATE ── */
+.waiting-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 32px;text-align:center;gap:18px}
+.waiting-icon{font-size:50px}
+.waiting-title{font-size:20px;font-weight:700;color:#0f2417}
+.waiting-sub{font-size:14px;color:#4a7c59;line-height:1.7;font-weight:500}
+.waiting-pulse{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#dcfce7,#bbf7d0);display:flex;align-items:center;justify-content:center;animation:pulse 2s ease-in-out infinite;box-shadow:0 0 0 0 #22c55e44}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #22c55e44}50%{transform:scale(1.08);box-shadow:0 0 0 12px #22c55e00}}
+
+/* ── TURN INPUT ── */
+.turn-input-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 80px;text-align:center;gap:10px;min-height:calc(100vh - 44px);min-height:calc(100dvh - 44px)}
+.turn-input-icon{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#dcfce7,#bbf7d0);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 16px #22c55e22}
+.turn-input-title{font-size:19px;font-weight:700;color:#0f2417}
+.turn-input-sub{font-size:13px;color:#4a7c59;line-height:1.6;font-weight:500;max-width:270px}
+.turn-input-wrap{display:flex;flex-direction:column;gap:10px;margin-top:4px;width:100%;max-width:280px;padding:0 16px}
+.turn-input-field{width:100%;border:2px solid #bbf7d0;border-radius:14px;padding:14px 16px;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;color:#0f2417;background:#fff;text-align:center;outline:none;transition:border-color .2s;letter-spacing:.05em}
+.turn-input-field::placeholder{color:#86b898;font-weight:500;font-size:14px}
+.turn-input-field:focus{border-color:#16a34a}
+.turn-input-btn{width:100%;height:48px;border-radius:14px;background:linear-gradient(135deg,#16a34a,#15803d);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-family:'Outfit',sans-serif;font-weight:600;box-shadow:0 4px 12px #16a34a44;transition:transform .15s;letter-spacing:.03em}
+.turn-input-btn:hover{transform:scale(1.06)}
+.turn-input-btn:disabled{opacity:.5;cursor:not-allowed}
+.turn-error{font-size:13px;color:#dc2626;font-weight:600;min-height:18px;display:flex;align-items:center;gap:6px}
+.turn-active{margin-top:12px;display:flex;align-items:center;gap:8px;padding:8px 16px;background:#dcfce7;border-radius:12px;font-size:13px;color:#166534;font-weight:600}
+.turn-active-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
+.turn-change{background:none;border:1.5px solid #bbf7d0;border-radius:8px;padding:4px 10px;font-size:11px;color:#4a7c59;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;margin-left:auto;transition:all .15s}
+.turn-change:hover{background:#f0fdf4;border-color:#16a34a;color:#16a34a}
+/* ── BOTÓN FINALIZAR CONSULTA ── */
+.btn-finalizar{display:block;width:calc(100% - 32px);margin:12px 16px 0;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px #16a34a44;transition:transform .15s;letter-spacing:.02em}
+.btn-finalizar:hover{transform:scale(1.02)}
+.btn-finalizar:active{transform:scale(0.98)}
+/* ── INSTRUCCIÓN DE DIRECCIÓN ── */
+.direction-card{margin:12px 16px 0;border-radius:14px;padding:16px;text-align:center}
+.direction-card.go{background:#dcfce7;border:2px solid #22c55e}
+.direction-card.wait{background:#fef9c3;border:2px solid #facc15}
+.direction-icon{font-size:32px;margin-bottom:6px}
+.direction-text{font-size:15px;font-weight:700;color:#0f2417;line-height:1.4}
+.direction-sub{font-size:12px;color:#4a7c59;margin-top:4px;font-weight:500}
+.btn-llegue{display:block;width:100%;margin-top:12px;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px #16a34a44;transition:transform .15s;letter-spacing:.02em}
+.btn-llegue:active{transform:scale(0.98)}
+/* ── RECOMENDACIONES ── */
+.reco-card{margin:12px 16px 0;border-radius:14px;padding:14px 16px;background:#f0f9ff;border:1.5px solid #bae6fd}
+.reco-title{font-size:11px;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.reco-item{font-size:13px;color:#0c4a6e;line-height:1.7;padding:4px 0;display:flex;align-items:flex-start;gap:8px;font-weight:500}
+.reco-item span{font-size:16px;flex-shrink:0}
+/* ── ALERTA PREPARACIÓN ── */
+.prep-alert{margin:12px 16px 0;border-radius:14px;padding:14px 16px;background:#fefce8;border:2px solid #facc15}
+.prep-alert-title{font-size:12px;font-weight:700;color:#854d0e;display:flex;align-items:center;gap:6px}
+.prep-alert-body{font-size:12px;color:#713f12;margin-top:5px;line-height:1.6;font-weight:500}
+/* ── ENCUESTA DE SATISFACCIÓN ── */
+.survey{text-align:center;margin-top:16px}
+.survey-q{font-size:15px;font-weight:600;color:#0f2417;margin-bottom:12px}
+.stars{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.star{font-size:36px;cursor:pointer;transition:transform .15s;filter:grayscale(1);opacity:.4}
+.star.active{filter:grayscale(0);opacity:1;transform:scale(1.15)}
+.star:hover{transform:scale(1.2)}
+.survey-comment{width:calc(100% - 12px);border:2px solid #bbf7d0;border-radius:12px;padding:12px;font-family:'Outfit',sans-serif;font-size:13px;color:#0f2417;resize:vertical;min-height:70px;outline:none;transition:border-color .2s}
+.survey-comment:focus{border-color:#16a34a}
+.survey-comment::placeholder{color:#86b898}
+.survey-btn{margin-top:12px;width:100%;padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px #16a34a44}
+.survey-thanks{font-size:14px;color:#16a34a;font-weight:600;margin-top:12px}
+
+/* ── COMPLETED ── */
+.completed-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 32px;text-align:center;gap:14px}
+.completed-icon{font-size:56px}
+.completed-title{font-size:24px;font-weight:700;color:var(--primary)}
+.completed-sub{font-size:14px;color:#4a7c59;line-height:1.7;max-width:280px;font-weight:500}
+
+/* ── TIME ── */
+.time-now{font-size:12px;font-variant-numeric:tabular-nums}
+
+/* ── CHAT BUTTON ── */
+.chat-fab{position:fixed;bottom:24px;right:16px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#15803d);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 20px #16a34a55;z-index:100;transition:transform .2s}
+.chat-fab:hover{transform:scale(1.08)}
+.chat-fab .badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#ef4444;border:2px solid #f0fdf4;display:none}
+.chat-fab .badge.show{display:block}
+
+/* ── CHAT PANEL ── */
+.chat-panel{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:75vh;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.15);z-index:200;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1);transform:translateX(-50%) translateY(100%)}
+.chat-panel.open{transform:translateX(-50%) translateY(0)}
+.chat-header{padding:14px 20px 12px;border-bottom:1px solid #e8f5e9;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.chat-title{font-size:14px;font-weight:700;color:#0f2417;display:flex;align-items:center;gap:8px}
+.chat-title-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
+.chat-subtitle{font-size:11px;color:#4a7c59;margin-top:1px}
+.chat-close{width:32px;height:32px;border-radius:50%;border:none;background:#f0fdf4;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:#4a7c59}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:82%;display:flex;flex-direction:column;gap:3px}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.bot{align-self:flex-start;align-items:flex-start}
+.msg-bubble{padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.6;font-weight:500}
+.msg.user .msg-bubble{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-bottom-right-radius:4px}
+.msg.bot .msg-bubble{background:#f0fdf4;color:#0f2417;border-bottom-left-radius:4px;border:1px solid #bbf7d0}
+.msg-time{font-size:10px;color:#86b898;font-family:'DM Mono',monospace}
+.typing-bubble{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:18px;border-bottom-left-radius:4px;padding:10px 16px;display:flex;gap:5px;align-items:center}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;animation:typingAnim 1.2s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingAnim{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+.chat-input-wrap{padding:12px 16px 20px;border-top:1px solid #e8f5e9;display:flex;gap:8px;flex-shrink:0}
+.chat-input{flex:1;border:1.5px solid #bbf7d0;border-radius:24px;padding:10px 16px;font-family:'Outfit',sans-serif;font-size:13px;color:#0f2417;background:#f7fef9;outline:none;transition:border-color .2s}
+.chat-input:focus{border-color:#16a34a}
+.chat-send{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#15803d);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:transform .15s;box-shadow:0 2px 8px #16a34a44}
+.chat-send:hover{transform:scale(1.08)}
+.chat-send:disabled{opacity:.5;cursor:not-allowed}
+.chat-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:150;opacity:0;pointer-events:none;transition:opacity .3s}
+.chat-overlay.show{opacity:1;pointer-events:all}
+.chat-welcome{text-align:center;padding:20px 12px;color:#4a7c59;font-size:12px;line-height:1.8}
+.chat-welcome b{color:#16a34a}
+.suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.sug-btn{font-size:11px;padding:6px 12px;border-radius:20px;border:1.5px solid #bbf7d0;background:#f0fdf4;color:#16a34a;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;transition:all .15s}
+.sug-btn:hover{background:#dcfce7;border-color:#16a34a}
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <span class="time-now" id="timeNow">9:00</span>
+  <div class="status-bar-right">
+    <span>●●●●</span>
+    <span>WiFi</span>
+    <span>🔋</span>
+  </div>
+</div>
+
+<div id="appContent">
+  <div class="turn-input-screen" id="turnInputScreen">
+    <div class="turn-input-icon">🎫</div>
+    <div class="turn-input-title">Bienvenido a Salud Digna</div>
+    <div class="turn-input-sub">Ingresa el número de tu turno para ver el estado de tu visita en tiempo real.</div>
+    <div class="turn-input-wrap">
+      <input class="turn-input-field" id="turnInput" type="number" placeholder="Ej: 3" min="1" onkeydown="if(event.key==='Enter')buscarTurno()">
+      <button class="turn-input-btn" id="turnBtn" onclick="buscarTurno()">Ver mi turno</button>
+    </div>
+    <div class="turn-error" id="turnError"></div>
+  </div>
+  <div id="patientView" style="display:none"></div>
+</div>
+
+<!-- Chat FAB -->
+<button class="chat-fab" id="chatFab" onclick="openChat()">🤖<div class="badge" id="chatBadge"></div></button>
+
+<!-- Overlay -->
+<div class="chat-overlay" id="chatOverlay" onclick="closeChat()"></div>
+
+<!-- Chat Panel -->
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <div>
+      <div class="chat-title"><div class="chat-title-dot"></div>Asistente Salud Digna</div>
+      <div class="chat-subtitle">Pregúntame sobre tu visita</div>
+    </div>
+    <button class="chat-close" onclick="closeChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-welcome">
+      Hola 👋 Soy tu asistente virtual.<br>
+      Puedo ayudarte con dudas sobre <b>tu visita de hoy</b>, los servicios que tienes programados y recomendaciones generales de salud.
+    </div>
+  </div>
+  <div class="suggestions" id="suggestions">
+    <button class="sug-btn" onclick="sendSuggestion(this)">¿Cuánto tiempo me falta?</button>
+    <button class="sug-btn" onclick="sendSuggestion(this)">¿Qué estudios me van a hacer?</button>
+    <button class="sug-btn" onclick="sendSuggestion(this)">¿Debo estar en ayunas?</button>
+    <button class="sug-btn" onclick="sendSuggestion(this)">¿Qué hago después de mi visita?</button>
+  </div>
+  <div class="chat-input-wrap">
+    <input class="chat-input" id="chatInput" type="text" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="chat-send" id="chatSend" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDmY0aplp08pEj-YBuNqOgLXbn2wKqxw-Y",
+  authDomain: "clinflow-b3f3c.firebaseapp.com",
+  projectId: "clinflow-b3f3c",
+  databaseURL: "https://clinflow-b3f3c-default-rtdb.firebaseio.com",
+  storageBucket: "clinflow-b3f3c.firebasestorage.app",
+  messagingSenderId: "876687888739",
+  appId: "1:876687888739:web:71396b61ce552d3fa74356"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const COLORS={"Laboratorio":"#2563EB","Densitometria":"#7C3AED","Mastografia":"#DB2777","Papanicolaou":"#E11D48","Rayos X":"#EA580C","Ultrasonido":"#059669","Electrocardiograma":"#0891B2","Tomografia":"#4F46E5","Resonancia Magnetica":"#7E22CE","Nutricion":"#16A34A","Examen de la Vista":"#D97706"};
+const LIGHTS={"Laboratorio":"#EFF6FF","Densitometria":"#F5F3FF","Mastografia":"#FDF2F8","Papanicolaou":"#FFF1F2","Rayos X":"#FFF7ED","Ultrasonido":"#ECFDF5","Electrocardiograma":"#ECFEFF","Tomografia":"#EEF2FF","Resonancia Magnetica":"#FAF5FF","Nutricion":"#F0FDF4","Examen de la Vista":"#FFFBEB"};
+const ICONS={"Laboratorio":"🧪","Densitometria":"🦴","Mastografia":"🩺","Papanicolaou":"🔬","Rayos X":"☢️","Ultrasonido":"📡","Electrocardiograma":"❤️","Tomografia":"🧠","Resonancia Magnetica":"🧲","Nutricion":"🥗","Examen de la Vista":"👁"};
+
+let turnoActual = null;
+let latestData = null;
+let sucursalActual = 'Salud Digna';
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('timeNow').textContent=
+    now.getHours()+':'+(String(now.getMinutes()).padStart(2,'0'));
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function buscarTurno(){
+  const input=document.getElementById('turnInput');
+  const val=parseInt(input.value);
+  const errorEl=document.getElementById('turnError');
+
+  if(!val||val<1){
+    errorEl.textContent='⚠ Ingresa un número de turno válido';
+    return;
+  }
+
+  turnoActual=val;
+  errorEl.textContent='';
+  resetChat();
+
+  // Si ya tenemos datos de Firebase, intentar renderizar
+  if(latestData){
+    renderFromData(latestData);
+  } else {
+    // Mostrar estado de espera mientras se conecta
+    document.getElementById('turnInputScreen').style.display='none';
+    document.getElementById('patientView').style.display='block';
+    document.getElementById('patientView').innerHTML=`
+      <div class="header">
+        <div class="clinic-name">Salud Digna · ${sucursalActual}</div>
+        <div class="greeting">Turno: ${turnoActual}</div>
+        <div class="subgreeting">Conectando...</div>
+      </div>
+      <div class="waiting-screen">
+        <div class="waiting-pulse">📡</div>
+        <div class="waiting-title">Conectando con la clínica</div>
+        <div class="waiting-sub">Esperando datos de la simulación. Asegúrate de que la simulación esté activa en el panel del personal.</div>
+      </div>`;
+  }
+}
+window.buscarTurno=buscarTurno;
+
+function cambiarTurno(){
+  turnoActual=null;
+  currentPatientData=null;
+  resetChat();
+  document.getElementById('turnInputScreen').style.display='flex';
+  document.getElementById('patientView').style.display='none';
+  document.getElementById('turnInput').value='';
+  document.getElementById('turnError').textContent='';
+  document.getElementById('turnInput').focus();
+}
+window.cambiarTurno=cambiarTurno;
+
+// ── Encuesta de satisfacción ──
+let selectedRating=0;
+const surveySubmitted={};
+
+function setStar(n){
+  selectedRating=n;
+  document.querySelectorAll('#surveyStars .star').forEach(s=>{
+    s.classList.toggle('active',parseInt(s.dataset.v)<=n);
+  });
+}
+window.setStar=setStar;
+
+function enviarEncuesta(){
+  if(!turnoActual||selectedRating===0) return;
+  const comment=document.getElementById('surveyComment')?.value?.trim()||'';
+  set(ref(db,`clinica_sim/surveys/${turnoActual}`),{
+    rating:selectedRating,
+    comment,
+    timestamp:Date.now()
+  });
+  surveySubmitted[turnoActual]=true;
+  selectedRating=0;
+  lastPatientHash=''; // forzar re-render
+  if(lastData) renderFromData(lastData);
+}
+window.enviarEncuesta=enviarEncuesta;
+
+let lastData=null;
+
+let lastPatientHash='';
+function renderFromData(data){
+  if(!turnoActual) return;
+  lastData=data;
+  sucursalActual=data.sucursal||'Salud Digna';
+  activeDelays=data.delays||{};
+
+  const patients=data.patients||{};
+  const p=patients[turnoActual]||null;
+  const view=document.getElementById('patientView');
+
+  // Mostrar la vista del paciente
+  document.getElementById('turnInputScreen').style.display='none';
+  view.style.display='block';
+
+  if(!p){
+    // Paciente done con encuesta sin enviar: no mostrar "no encontrado"
+    if(surveySubmitted[turnoActual]===false||selectedRating>0) return;
+    view.innerHTML=`
+      <div class="header">
+        <div class="clinic-name">Salud Digna · ${sucursalActual}</div>
+        <div class="greeting">Turno: ${turnoActual}</div>
+        <div class="subgreeting">No encontrado</div>
+      </div>
+      <div class="waiting-screen">
+        <div class="waiting-pulse" style="background:linear-gradient(135deg,#fee2e2,#fecaca);animation:none">❌</div>
+        <div class="waiting-title">Turno no encontrado</div>
+        <div class="waiting-sub">El turno <b>${turnoActual}</b> no existe o el paciente ya completó su visita. Verifica tu número e intenta de nuevo.</div>
+        <button class="turn-input-btn" style="width:auto;border-radius:14px;padding:14px 28px;font-size:14px;font-family:'Outfit',sans-serif;font-weight:600;margin-top:8px" onclick="cambiarTurno()">Ingresar otro turno</button>
+      </div>`;
+    currentPatientData=null;
+    return;
+  }
+
+  // Skip re-render si los datos no cambiaron (evita perder estado de la encuesta/UI)
+  const hash=JSON.stringify({p,delays:activeDelays});
+  if(hash===lastPatientHash) return;
+  lastPatientHash=hash;
+
+  currentPatientData=p;
+  render(p);
+}
+
+function render(p){
+  const view=document.getElementById('patientView');
+
+  // Firebase no guarda arrays vacíos — los convierte en null
+  p.pendientes   = p.pendientes   || [];
+  p.serviciosOrig= p.serviciosOrig|| [];
+  p.historial    = p.historial    || [];
+  p.estimados    = p.estimados    || {};
+
+  const enArea=p.currentArea;
+  const next=p.pendientes[0]||null;
+  const done=p.status==='done'||(!enArea&&!next&&p.pendientes.length===0);
+
+  // Header con botón de cambiar turno
+  const nombrePaciente=p.nombre||'Paciente';
+  const headerHTML=`
+    <div class="header">
+      <div class="clinic-name">Salud Digna · ${sucursalActual}</div>
+      <div class="greeting">Hola, ${nombrePaciente}</div>
+      <div class="subgreeting" style="display:flex;align-items:center;gap:8px">
+        Turno ${p.id} · Tu visita de hoy
+        <button class="turn-change" onclick="cambiarTurno()">Cambiar turno</button>
+      </div>
+    </div>`;
+
+  if(done){
+    const yaEnvio=surveySubmitted[turnoActual];
+    const surveyHTML=yaEnvio
+      ?`<div class="survey-thanks">✅ ¡Gracias por tu opinión!</div>`
+      :`<div class="survey">
+          <div class="survey-q">¿Qué te pareció tu visita?</div>
+          <div class="stars" id="surveyStars">
+            <span class="star" data-v="1" onclick="setStar(1)">⭐</span>
+            <span class="star" data-v="2" onclick="setStar(2)">⭐</span>
+            <span class="star" data-v="3" onclick="setStar(3)">⭐</span>
+            <span class="star" data-v="4" onclick="setStar(4)">⭐</span>
+            <span class="star" data-v="5" onclick="setStar(5)">⭐</span>
+          </div>
+          <textarea class="survey-comment" id="surveyComment" placeholder="Comentarios o sugerencias (opcional)"></textarea>
+          <button class="survey-btn" onclick="enviarEncuesta()">Enviar opinión</button>
+        </div>`;
+    view.innerHTML=`
+      ${headerHTML}
+      <div class="completed-screen">
+        <div class="completed-icon">✅</div>
+        <div class="completed-title">¡Visita completada, ${nombrePaciente}!</div>
+        <div class="completed-sub">Todos tus servicios han sido atendidos. ¡Que te vaya muy bien!</div>
+        ${surveyHTML}
+      </div>`;
+    return;
+  }
+
+  const isCalled=p.status==='called';
+  const isServed=p.status==='served';
+  const isWaiting=p.status==='waiting';
+  const hasHistory=p.historial&&p.historial.length>0;
+
+  const mainColor=enArea?COLORS[enArea]:(next?COLORS[next]:'#888');
+  const mainLight=enArea?LIGHTS[enArea]:(next?LIGHTS[next]:'#f0efec');
+
+  // Status card content según estado
+  let statusText,statusArea,statusSub,timerHTML='';
+
+  if(isCalled){
+    statusText='Asignado';
+    statusArea=enArea;
+    statusSub=`${ICONS[enArea]||''} Consultorio asignado`;
+    timerHTML='';
+  } else if(isServed){
+    statusText='En atención';
+    statusArea=enArea;
+    statusSub=`${ICONS[enArea]||''} En proceso`;
+    timerHTML='';
+  } else if(isWaiting&&hasHistory){
+    statusText='En espera';
+    statusArea=next||'—';
+    statusSub=next?`Siguiente: ${next}`:'Procesando asignación...';
+    if(next&&p.estimados&&p.estimados[next]){
+      const est=Math.round(p.estimados[next]);
+      timerHTML=`<div class="timer-wrap">
+        <div class="timer-val">~${est} min</div>
+        <div class="timer-lbl">espera estimada</div>
+      </div>`;
+    }
+  } else {
+    statusText='Esperando turno';
+    statusArea=next||'—';
+    statusSub=next?`Siguiente: ${next}`:'';
+    if(next&&p.estimados&&p.estimados[next]){
+      const est=Math.round(p.estimados[next]);
+      timerHTML=`<div class="timer-wrap">
+        <div class="timer-val">~${est} min</div>
+        <div class="timer-lbl">espera estimada</div>
+      </div>`;
+    }
+  }
+
+  // Instrucción de dirección (sin botones - solo el personal controla)
+  let directionHTML='';
+  if(isCalled){
+    directionHTML=`<div class="direction-card go">
+      <div class="direction-icon">📍</div>
+      <div class="direction-text">Dirígete a ${enArea}</div>
+      <div class="direction-sub">Tu consultorio está listo. Preséntate en el área.</div>
+    </div>`;
+  } else if(isServed){
+    directionHTML=`<div class="direction-card go" style="background:#ecfdf5;border-color:#22c55e">
+      <div class="direction-sub" style="text-align:center;font-size:14px;color:#0f2417">Estás siendo atendido. El personal indicará cuando termine tu estudio.</div>
+    </div>`;
+  } else if(isWaiting&&hasHistory&&p.pendientes.length>0){
+    directionHTML=`<div class="direction-card wait">
+      <div class="direction-icon">🪑</div>
+      <div class="direction-text">Dirígete a la sala de espera</div>
+      <div class="direction-sub">Tu siguiente estudio será asignado en breve. Te avisaremos cuando sea tu turno.</div>
+    </div>`;
+  }
+
+  // ── Posición en fila ──
+  let queueHTML='';
+  if(isWaiting&&next&&p.queueAhead){
+    const ahead=p.queueAhead[next]||0;
+    const aheadExcl=Math.max(0,ahead-1); // excluir al propio paciente
+    if(aheadExcl>0){
+      queueHTML=`<div style="margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:#f0f9ff;border:1.5px solid #bae6fd;text-align:center;font-size:13px;font-weight:600;color:#0369a1">
+        👥 Hay <b>${aheadExcl}</b> persona${aheadExcl===1?'':'s'} delante de ti para ${next}
+      </div>`;
+    } else {
+      queueHTML=`<div style="margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:#ecfdf5;border:1.5px solid #86efac;text-align:center;font-size:13px;font-weight:600;color:#16a34a">
+        ✨ Eres el siguiente en la fila para ${next}
+      </div>`;
+    }
+  }
+
+  // ── Aviso de demora del consultorio ──
+  let delayHTML='';
+  if(isWaiting&&p.pendientes){
+    const delayedAreas=p.pendientes.filter(a=>activeDelays[a]);
+    if(delayedAreas.length>0){
+      delayHTML=`<div style="margin:10px 16px 0;padding:12px 14px;border-radius:12px;background:#fef2f2;border:2px solid #fca5a5;text-align:center;font-size:13px;font-weight:600;color:#dc2626">
+        ⚠️ Hay demora en: <b>${delayedAreas.join(', ')}</b>. Tu tiempo de espera puede verse afectado.
+      </div>`;
+    }
+  }
+
+  const doneSet=new Set(p.historial.map(h=>h.area));
+  const stepsHTML=p.serviciosOrig.map((area,i)=>{
+    const isDone=doneSet.has(area)&&area!==enArea;
+    const isActive=area===enArea;
+    const col=COLORS[area];
+    const hist=p.historial.find(h=>h.area===area);
+    let dotStyle='',dotContent='';
+    if(isDone){dotStyle=`background:#d4d3ce;color:#fff`;dotContent='✓';}
+    else if(isActive){dotStyle=`background:${col};color:#fff`;dotContent=ICONS[area];}
+    else{dotStyle=`background:#fff;border:2px solid #d4d3ce;color:#bbb`;dotContent=String(i+1);}
+    let badge='';
+    if(isDone&&hist) badge=`<span class="step-badge" style="background:${col}18;color:${col}">Completado · ${hist.mins} min</span>`;
+    else if(isActive&&isCalled) badge=`<span class="step-badge" style="background:${col}18;color:${col}">📍 Dirígete al consultorio</span>`;
+    else if(isActive&&isServed) badge=`<span class="step-badge" style="background:${col}18;color:${col}">En atención ahora ⏱</span>`;
+    else badge=`<span class="step-badge" style="background:#f0efec;color:#888">Pendiente</span>`;
+    const isLast=i===p.serviciosOrig.length-1;
+    return `<div class="route-step${isDone?' step-done':''}">
+      <div class="step-left">
+        <div class="step-dot" style="${dotStyle}">${dotContent}</div>
+        ${!isLast?'<div class="step-line"></div>':''}
+      </div>
+      <div class="step-right">
+        <div class="step-name">${area}</div>
+        <div class="step-sub">${ICONS[area]||''} Estudio</div>
+        ${badge}
+      </div>
+    </div>`;
+  }).join('');
+
+  // ── Alertas de preparación ──
+  let prepHTML='';
+  const nextStudy=isCalled?enArea:(isWaiting?next:null);
+  if(nextStudy==='Laboratorio'&&(isCalled||isWaiting)){
+    prepHTML=`<div class="prep-alert">
+      <div class="prep-alert-title">🍽️ Recordatorio de ayuno</div>
+      <div class="prep-alert-body">Algunos análisis de laboratorio requieren ayuno previo. Si tu estudio lo requiere, asegúrate de no haber ingerido alimentos. En caso de duda, consulta al personal.</div>
+    </div>`;
+  } else if(nextStudy==='Examen de la Vista'&&(isCalled||isWaiting)){
+    prepHTML=`<div class="prep-alert">
+      <div class="prep-alert-title">😴 Recordatorio de descanso</div>
+      <div class="prep-alert-body">Para obtener resultados precisos en tu examen de la vista, es recomendable haber dormido al menos 8 horas la noche anterior.</div>
+    </div>`;
+  } else if((nextStudy==='Tomografia'||nextStudy==='Resonancia Magnetica')&&(isCalled||isWaiting)){
+    prepHTML=`<div class="prep-alert">
+      <div class="prep-alert-title">📋 Preparación para estudio</div>
+      <div class="prep-alert-body">Este estudio puede requerir medio de contraste. Si tienes alergias o problemas renales, infórmalo al personal antes de iniciar.</div>
+    </div>`;
+  }
+
+  // ── Recomendaciones mientras espera ──
+  let recoHTML='';
+  if(isWaiting){
+    const recos=[];
+    recos.push({icon:'👓',text:'Conoce nuestra variedad de armazones para lentes en el área de Óptica.'});
+    recos.push({icon:'🥗',text:'Aprovecha para agendar una consulta de Nutrición y mejorar tus hábitos alimenticios.'});
+    // Recomendaciones por sexo y edad
+    const sexo=p.sexo||'';
+    const edad=p.edad||0;
+    if(sexo==='M'&&edad>=25&&!p.serviciosOrig.includes('Papanicolaou')){
+      recos.push({icon:'🩺',text:'Mujeres mayores de 25 años: considera realizarte un estudio de Papanicolaou de manera periódica.'});
+    }
+    if(sexo==='M'&&edad>=40&&!p.serviciosOrig.includes('Mastografia')){
+      recos.push({icon:'💗',text:'Mujeres mayores de 40 años: la mastografía anual es una herramienta clave para la detección temprana.'});
+    }
+    if(edad>=40&&!p.serviciosOrig.includes('Densitometria')){
+      recos.push({icon:'🦴',text:'Mayores de 40 años: una densitometría puede ayudar a detectar osteoporosis a tiempo.'});
+    }
+    if(edad>=35&&!p.serviciosOrig.includes('Electrocardiograma')){
+      recos.push({icon:'❤️',text:'Un electrocardiograma es recomendable a partir de los 35 años para monitorear tu salud cardiovascular.'});
+    }
+    if(!p.serviciosOrig.includes('Examen de la Vista')){
+      recos.push({icon:'👁',text:'¿Cuándo fue tu último examen de la vista? Aprovecha tu visita para checarte.'});
+    }
+    const recoItems=recos.slice(0,4).map(r=>`<div class="reco-item"><span>${r.icon}</span>${r.text}</div>`).join('');
+    recoHTML=`<div class="reco-card">
+      <div class="reco-title">💡 Mientras esperas...</div>
+      ${recoItems}
+    </div>`;
+  }
+
+  view.innerHTML=`
+    ${headerHTML}
+    <div class="status-card" style="background:${mainLight};border-color:${mainColor}44">
+      <div class="status-card-label">Estado actual</div>
+      <div class="status-area">
+        <div class="status-dot" style="background:${mainColor}"></div>
+        ${statusText} · ${statusArea}
+      </div>
+      <div class="status-sub">${statusSub}</div>
+      ${timerHTML}
+    </div>
+    ${directionHTML}
+    ${prepHTML}
+    ${queueHTML}
+    ${delayHTML}
+    ${recoHTML}
+    <div class="section-title">Servicios solicitados</div>
+    <div class="route-wrap">${stepsHTML}</div>`;
+}
+
+// Escucha cambios en Firebase en tiempo real
+onValue(ref(db,'clinica_sim'),(snapshot)=>{
+  if(snapshot.exists()){
+    latestData=snapshot.val();
+    if(turnoActual) renderFromData(latestData);
+  }
+});
+
+// ── Escuchar avisos de demora del consultorio ──
+let activeDelays={};
+
+// ── CHAT ──
+let chatHistory=[];
+let currentPatientData=null;
+let chatHasUnread=false;
+
+function resetChat(){
+  chatHistory=[];
+  chatHasUnread=false;
+  currentPatientData=null;
+  document.getElementById('chatBadge').classList.remove('show');
+  document.getElementById('chatPanel').classList.remove('open');
+  document.getElementById('chatOverlay').classList.remove('show');
+  document.getElementById('chatInput').value='';
+  document.getElementById('chatSend').disabled=false;
+  document.getElementById('suggestions').style.display='flex';
+  document.getElementById('chatMessages').innerHTML=`<div class="chat-welcome">
+      Hola 👋 Soy tu asistente virtual.<br>
+      Puedo ayudarte con dudas sobre <b>tu visita de hoy</b>, los servicios que tienes programados y recomendaciones generales de salud.
+    </div>`;
+}
+
+function openChat(){
+  document.getElementById('chatPanel').classList.add('open');
+  document.getElementById('chatOverlay').classList.add('show');
+  document.getElementById('chatBadge').classList.remove('show');
+  chatHasUnread=false;
+  document.getElementById('chatInput').focus();
+}
+function closeChat(){
+  document.getElementById('chatPanel').classList.remove('open');
+  document.getElementById('chatOverlay').classList.remove('show');
+}
+window.openChat=openChat;
+window.closeChat=closeChat;
+
+function buildSystemPrompt(p){
+  if(!p) return `Eres un asistente amable de Salud Digna. Todavía no hay un paciente seleccionado. Responde de forma breve y amigable en español.`;
+  const nombre=p.nombre||'Paciente';
+  const sexo=p.sexo==='M'?'Mujer':(p.sexo==='H'?'Hombre':'No especificado');
+  const edad=p.edad||'No especificada';
+  const histStr=p.historial.length
+    ? p.historial.map(h=>`${h.area} (${h.mins} min)`).join(', ')
+    : 'ninguno aún';
+  const pendStr=p.pendientes.length ? p.pendientes.join(', ') : 'ninguno (visita completada)';
+  const estadoStr=p.currentArea ? `actualmente en ${p.currentArea}` : (p.pendientes.length ? 'esperando turno' : 'visita completada');
+
+  // Generar recomendaciones personalizadas
+  let recos=[];
+  if(p.sexo==='M'&&p.edad>=25&&!p.serviciosOrig.includes('Papanicolaou'))
+    recos.push('Papanicolaou (recomendado para mujeres desde los 25 años)');
+  if(p.sexo==='M'&&p.edad>=40&&!p.serviciosOrig.includes('Mastografia'))
+    recos.push('Mastografía (recomendada anualmente a partir de los 40 años)');
+  if(p.edad>=40&&!p.serviciosOrig.includes('Densitometria'))
+    recos.push('Densitometría (para detección de osteoporosis)');
+  if(p.edad>=35&&!p.serviciosOrig.includes('Electrocardiograma'))
+    recos.push('Electrocardiograma (salud cardiovascular)');
+  if(!p.serviciosOrig.includes('Examen de la Vista'))
+    recos.push('Examen de la Vista');
+  if(!p.serviciosOrig.includes('Nutricion'))
+    recos.push('Consulta de Nutrición');
+  const recoStr=recos.length?recos.join(', '):'ninguna adicional';
+
+  // Alertas de preparación
+  let prepInfo=[];
+  if(p.pendientes.includes('Laboratorio')) prepInfo.push('Laboratorio puede requerir ayuno');
+  if(p.pendientes.includes('Examen de la Vista')) prepInfo.push('Examen de la Vista requiere haber dormido 8 horas');
+  if(p.pendientes.includes('Tomografia')||p.pendientes.includes('Resonancia Magnetica')) prepInfo.push('Tomografía/Resonancia puede requerir medio de contraste');
+  const prepStr=prepInfo.length?prepInfo.join('; '):'ninguna';
+
+  return `Eres un asistente virtual amable y empático de Salud Digna, una clínica de salud accesible en México.
+
+Datos del paciente actual:
+- Nombre: ${nombre}
+- Sexo: ${sexo}
+- Edad: ${edad} años
+- Turno: ${p.id}
+- Estado: ${estadoStr}
+- Servicios completados hoy: ${histStr}
+- Servicios pendientes: ${pendStr}
+- Servicios de hoy: ${p.serviciosOrig.join(', ')}
+- Preparaciones pendientes: ${prepStr}
+
+Instrucciones:
+- Responde SIEMPRE en español, de forma cálida, clara y concisa (máximo 3-4 oraciones por respuesta).
+- Dirígete al paciente por su nombre (${nombre}).
+- Usa los datos del paciente para personalizar cada respuesta.
+- Si te preguntan sobre tiempos, usa los datos disponibles pero aclara que son estimados.
+- Para preguntas médicas específicas, sugiere hablar con el personal de salud.
+- No inventes información que no tengas.
+- Si el paciente está esperando, al final de tu respuesta agrega una sugerencia amigable de los servicios que podría aprovechar en su visita. Estudios recomendados para este paciente: ${recoStr}. Menciona solo UNO por respuesta, de forma natural y como sugerencia amable (ej: "Por cierto, ¿sabías que en Salud Digna también puedes...?").
+- Si el paciente tiene estudios que requieren preparación (ayuno, descanso), recuérdalo brevemente cuando sea relevante.`;
+}
+
+function addMessage(role, text){
+  const msgs=document.getElementById('chatMessages');
+  const now=new Date();
+  const time=now.getHours()+':'+(String(now.getMinutes()).padStart(2,'0'));
+  const div=document.createElement('div');
+  div.className=`msg ${role==='user'?'user':'bot'}`;
+  div.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${time}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showTyping(){
+  const msgs=document.getElementById('chatMessages');
+  const div=document.createElement('div');
+  div.className='msg bot';div.id='typingIndicator';
+  div.innerHTML=`<div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function hideTyping(){
+  const el=document.getElementById('typingIndicator');
+  if(el) el.remove();
+}
+
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text) return;
+  input.value='';
+  document.getElementById('suggestions').style.display='none';
+  document.getElementById('chatSend').disabled=true;
+
+  addMessage('user', text);
+  chatHistory.push({role:'user',content:text});
+  showTyping();
+
+  try{
+    const res=await fetch('https://chat-xkszsvqv6a-uc.a.run.app',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system: buildSystemPrompt(currentPatientData),
+        messages: chatHistory
+      })
+    });
+    const data=await res.json();
+    if(!res.ok){
+      hideTyping();
+      addMessage('bot',`Error ${res.status}: ${data?.error||JSON.stringify(data)}`);
+      document.getElementById('chatSend').disabled=false;
+      return;
+    }
+    const reply=data.text||'Lo siento, no pude procesar tu pregunta.';
+    hideTyping();
+    addMessage('bot', reply);
+    chatHistory.push({role:'assistant',content:reply});
+
+    if(!document.getElementById('chatPanel').classList.contains('open')){
+      document.getElementById('chatBadge').classList.add('show');
+    }
+  } catch(e){
+    hideTyping();
+    addMessage('bot',`Error de conexión: ${e.message}`);
+  }
+  document.getElementById('chatSend').disabled=false;
+  document.getElementById('chatInput').focus();
+}
+window.sendMessage=sendMessage;
+
+function sendSuggestion(btn){
+  document.getElementById('chatInput').value=btn.textContent;
+  sendMessage();
+}
+window.sendSuggestion=sendSuggestion;
+</script>
+</body>
+</html>

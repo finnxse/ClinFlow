@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulación Clínica — Personal · Salud Digna</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --lab:#2563EB;--lab-l:#EFF6FF;
+  --img:#059669;--img-l:#ECFDF5;
+  --opt:#D97706;--opt-l:#FFFBEB;
+  --nut:#DB2777;--nut-l:#FDF2F8;
+  --primary:#16a34a;--primary-d:#15803d;--primary-l:#dcfce7;--primary-xl:#f0fdf4;
+  --accent:#22c55e;
+  --font:'Outfit',sans-serif;--mono:'DM Mono',monospace;
+  --bg:#f0fdf4;--bg2:#e8f5e9;--bg3:#d1fae5;
+  --surface:#ffffff;--surface2:#f7fef9;
+  --text:#0f2417;--text2:#4a7c59;--text3:#86b898;
+  --border:#bbf7d0;--border2:#86efac;
+  --warn-bg:#fffbeb;--warn-border:#fcd34d;--warn-text:#92400e;
+  --success-bg:#dcfce7;--success-text:#166534;
+  --danger:#ef4444;
+}
+body{font-family:var(--font);font-size:13px;color:var(--text);background:var(--bg);min-height:100vh;background-image:radial-gradient(circle at 20% 0%,#bbf7d033 0%,transparent 50%),radial-gradient(circle at 80% 100%,#a7f3d033 0%,transparent 50%)}
+.wrap{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.85);backdrop-filter:blur(12px);flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--primary-d);display:flex;align-items:center;gap:8px}
+.topbar h1::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #22c55e33}
+.badges{display:flex;gap:5px;align-items:center}
+.badge{font-size:9px;padding:2px 8px;border-radius:20px;font-weight:600;font-family:var(--mono);letter-spacing:.03em}
+.badge-g{background:var(--success-bg);color:var(--success-text)}
+.badge-w{background:var(--warn-bg);color:var(--warn-text);border:1px solid var(--warn-border)}
+.ctrls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.btn{padding:5px 12px;border:1.5px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--text2);cursor:pointer;font-family:var(--font);font-size:11px;font-weight:600;transition:all .15s;letter-spacing:.02em}
+.btn:hover{background:var(--primary-l);border-color:var(--primary);color:var(--primary-d)}
+.btn.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 8px #16a34a44}
+.clk{font-size:11px;color:var(--text2);font-variant-numeric:tabular-nums;font-family:var(--mono);background:var(--bg2);padding:4px 10px;border-radius:6px;border:1px solid var(--border)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.6)}
+.sc{background:var(--surface);border-radius:12px;padding:10px 12px;text-align:center;border:1.5px solid var(--border);transition:transform .15s;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--primary))}
+.sc-n{font-size:24px;font-weight:700;line-height:1;color:var(--primary-d)}
+.sc-l{font-size:9px;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.body{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden}
+.lp{padding:14px 20px;border-right:1px solid var(--border);overflow-y:auto;max-height:calc(100vh - 140px)}
+.rp{padding:14px 20px;overflow-y:auto;max-height:calc(100vh - 140px)}
+.pt{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--primary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.pt::before{content:'';display:inline-block;width:3px;height:12px;background:var(--accent);border-radius:2px}
+.acard{border:1.5px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--surface);transition:box-shadow .2s;box-shadow:0 1px 4px #0f241708}
+.acard:hover{box-shadow:0 4px 16px #16a34a18}
+.ahead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.aname{font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px}
+.adot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.ameta{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text2)}
+.sc2{display:flex;align-items:center;gap:4px}
+.sb{width:22px;height:22px;border:1.5px solid var(--border2);border-radius:6px;background:transparent;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--primary);font-family:var(--font);font-weight:700;transition:all .12s}
+.sb:hover{background:var(--primary-l);border-color:var(--primary)}
+.sn{font-size:11px;font-weight:700;min-width:16px;text-align:center;color:var(--text);font-family:var(--mono)}
+.pbg{display:flex;flex-wrap:wrap;gap:5px;min-height:30px}
+.pb{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;font-family:var(--mono)}
+.pb:hover{transform:scale(1.18);box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.pb.sel{outline:2.5px solid var(--primary);outline-offset:2px;box-shadow:0 0 0 4px #16a34a22}
+.pb .tt{display:none;position:absolute;bottom:130%;left:0;background:var(--text);color:#fff;font-size:9px;padding:5px 9px;border-radius:7px;white-space:normal;word-break:break-word;min-width:160px;max-width:230px;z-index:30;pointer-events:none;line-height:1.7;font-family:var(--mono);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.pb:hover .tt{display:block}
+.cbar{height:4px;border-radius:3px;background:var(--bg2);margin-top:8px;overflow:hidden}
+.cf{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.warea{border:1.5px solid var(--border);border-radius:14px;padding:12px;background:var(--surface);margin-bottom:12px}
+.decision-panel{background:var(--warn-bg);border:1.5px solid var(--warn-border);border-radius:10px;padding:10px 13px;margin-bottom:10px;font-size:10px;color:var(--warn-text);line-height:1.8;font-family:var(--mono)}
+.decision-panel b{font-weight:600}
+.info-box{border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;background:var(--surface2);font-size:10px;color:var(--text2);line-height:1.9;min-height:46px;font-family:var(--mono)}
+.info-box b{font-weight:600;color:var(--primary-d)}
+.sel-hint{font-size:10px;color:var(--text3);margin-bottom:8px;font-style:italic}
+.qr-panel{margin-top:12px;border:1.5px solid var(--border);border-radius:14px;padding:12px;background:var(--surface);text-align:center}
+.qr-panel p{font-size:10px;color:var(--text2);margin-bottom:8px}
+.qr-canvas{display:block;margin:0 auto}
+.bot{padding:10px 20px;border-top:1px solid var(--border);background:rgba(255,255,255,.7)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:10px;color:var(--text2);align-items:center;font-weight:500}
+.li2{display:flex;align-items:center;gap:5px}
+.ld{width:9px;height:9px;border-radius:50%}
+/* ── MODAL REGISTRO ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:18px;padding:24px;width:92%;max-width:420px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.modal-title{font-size:16px;font-weight:700;color:var(--primary-d);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.modal-field{margin-bottom:12px}
+.modal-field label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.modal-field input[type="text"]{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:var(--font);font-size:13px;color:var(--text);outline:none;transition:border-color .2s}
+.modal-field input[type="text"]:focus{border-color:var(--primary)}
+.modal-checks{display:flex;flex-wrap:wrap;gap:6px}
+.modal-check{display:flex;align-items:center;gap:5px;font-size:11px;padding:5px 10px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;user-select:none;font-weight:500}
+.modal-check:hover{border-color:var(--primary);background:var(--primary-l)}
+.modal-check.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.modal-check input{display:none}
+.modal-cita{display:flex;gap:10px;align-items:center}
+.modal-cita label{font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px}
+.modal-cita input[type="radio"]{accent-color:var(--primary)}
+.modal-btns{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.modal-btn{padding:8px 20px;border-radius:10px;border:none;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.modal-btn.cancel{background:var(--bg2);color:var(--text2)}
+.modal-btn.cancel:hover{background:var(--border)}
+.modal-btn.confirm{background:var(--primary);color:#fff;box-shadow:0 2px 8px #16a34a44}
+.modal-btn.confirm:hover{background:var(--primary-d)}
+.modal-btn.confirm:disabled{opacity:.4;cursor:not-allowed}
+.modal-error{font-size:11px;color:var(--danger);margin-top:4px;min-height:16px}
+.btn-register{background:var(--primary);border-color:var(--primary);color:#fff;padding:6px 14px;font-size:12px;box-shadow:0 2px 8px #16a34a44}
+.demand-alert{padding:8px 16px;text-align:center;font-size:11px;font-weight:600;font-family:var(--mono);display:none;align-items:center;justify-content:center;gap:6px;letter-spacing:.02em}
+.demand-alert.alta{display:flex;background:#fef2f2;color:#dc2626;border-bottom:2px solid #fca5a5}
+.demand-alert.baja{display:flex;background:#eff6ff;color:#2563eb;border-bottom:2px solid #93c5fd}
+.pb.urgent{outline:2.5px solid var(--danger);outline-offset:1px;animation:urgentPulse 1.5s ease-in-out infinite}
+@keyframes urgentPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <h1>CLINFLOW — PANEL DEL PERSONAL</h1>
+    <select class="clk" id="estadoSel" onchange="cambiarEstado()" style="padding:4px 8px;font-family:var(--font);font-size:11px;border-radius:6px;border:1px solid var(--border);color:var(--text2);cursor:pointer">
+      <option value="">— Estado —</option>
+    </select>
+    <select class="clk" id="sucursalSel" onchange="cambiarSucursal()" style="padding:4px 8px;font-family:var(--font);font-size:11px;border-radius:6px;border:1px solid var(--border);color:var(--text2);cursor:pointer">
+      <option value="">— Sucursal —</option>
+    </select>
+    <span class="clk" id="fechaHoy" style="font-size:10px"></span>
+  </div>
+  <div class="ctrls">
+    <span class="clk" id="clk">T: 00h00m</span>
+    <button class="btn btn-register" onclick="openRegister()">＋ Registrar paciente</button>
+    <button class="btn" id="pauseBtn" onclick="togglePause()">⏸ Pausar</button>
+    <button class="btn" onclick="resetSim()">↺ Reset</button>
+    <button class="btn" onclick="generarReporte()" style="background:#eff6ff;color:#2563eb;border-color:#93c5fd">📊 Reporte</button>
+  </div>
+</div>
+
+<div class="demand-alert" id="demandAlert"></div>
+
+<div class="stats">
+  <div class="sc"><div class="sc-n" id="sT">0</div><div class="sc-l">Llegados</div></div>
+  <div class="sc"><div class="sc-n" id="sA">0</div><div class="sc-l">En áreas</div></div>
+  <div class="sc"><div class="sc-n" id="sW">0</div><div class="sc-l">En espera</div></div>
+  <div class="sc"><div class="sc-n" id="sC">0</div><div class="sc-l">Completados</div></div>
+</div>
+
+<div class="body">
+  <div class="lp">
+    <div class="pt">Áreas de servicio</div>
+    <div id="areasDiv"></div>
+  </div>
+  <div class="rp">
+    <div class="pt">Sala de espera general</div>
+    <div class="warea">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:10px;color:var(--text2)">Esperando siguiente área</span>
+        <span id="wc" style="font-size:11px;font-weight:500">0</span>
+      </div>
+      <div id="wBub" class="pbg"></div>
+    </div>
+    <div class="pt" style="margin-top:8px">
+      Paciente seleccionado
+    </div>
+    <div id="infoBox" class="info-box">Toca cualquier burbuja para ver la info del paciente.</div>
+  </div>
+</div>
+
+<div class="bot">
+  <div class="leg">
+    <div class="li2"><div class="ld" style="background:#2563EB"></div>Laboratorio</div>
+    <div class="li2"><div class="ld" style="background:#7C3AED"></div>Densitometría</div>
+    <div class="li2"><div class="ld" style="background:#DB2777"></div>Mastografía</div>
+    <div class="li2"><div class="ld" style="background:#E11D48"></div>Papanicolaou</div>
+    <div class="li2"><div class="ld" style="background:#EA580C"></div>Rayos X</div>
+    <div class="li2"><div class="ld" style="background:#059669"></div>Ultrasonido</div>
+    <div class="li2"><div class="ld" style="background:#0891B2"></div>ECG</div>
+    <div class="li2"><div class="ld" style="background:#4F46E5"></div>Tomografía</div>
+    <div class="li2"><div class="ld" style="background:#7E22CE"></div>Resonancia</div>
+    <div class="li2"><div class="ld" style="background:#16A34A"></div>Nutrición</div>
+    <div class="li2"><div class="ld" style="background:#D97706"></div>Vista</div>
+    <span style="color:var(--text3);font-size:9px;font-style:italic">· Espera = personas en fila × promedio de atención · Reglas de prioridad de Salud Digna integradas</span>
+  </div>
+</div>
+
+</div>
+
+<!-- Modal de Registro -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" style="max-height:90vh;overflow-y:auto">
+    <div class="modal-title">📋 Registrar nuevo paciente</div>
+    <div class="modal-field">
+      <label>Tipo de registro</label>
+      <div class="modal-cita">
+        <label><input type="radio" name="tipoReg" value="sinFolio" checked onchange="toggleFolioFields()"> Sin folio</label>
+        <label><input type="radio" name="tipoReg" value="conFolio" onchange="toggleFolioFields()"> Con folio</label>
+      </div>
+    </div>
+    <div id="folioFields" style="display:none">
+      <div class="modal-field">
+        <label>Número de folio</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="regFolio" placeholder="Ej: SD-2026-0001" autocomplete="off" style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:12px;color:var(--text);outline:none;text-transform:uppercase">
+          <button class="btn btn-register" style="font-size:11px;padding:6px 12px;white-space:nowrap" onclick="buscarFolio()">Buscar</button>
+        </div>
+        <div id="folioStatus" style="font-size:11px;margin-top:4px;font-weight:600"></div>
+      </div>
+    </div>
+    <div id="manualFields">
+      <div class="modal-field">
+        <label>Nombre del paciente</label>
+        <input type="text" id="regNombre" placeholder="Ej: María López" autocomplete="off">
+      </div>
+      <div style="display:flex;gap:10px">
+        <div class="modal-field" style="flex:1">
+          <label>Sexo</label>
+          <div class="modal-cita">
+            <label><input type="radio" name="sexo" value="M"> Mujer</label>
+            <label><input type="radio" name="sexo" value="H"> Hombre</label>
+          </div>
+        </div>
+        <div class="modal-field" style="flex:1">
+          <label>Edad</label>
+          <input type="number" id="regEdad" placeholder="Ej: 35" min="0" max="120" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:var(--font);font-size:13px;color:var(--text);outline:none">
+        </div>
+      </div>
+    </div>
+    <div class="modal-field" id="citaPreviaField">
+      <label>¿Tiene cita previa?</label>
+      <div class="modal-cita">
+        <label><input type="radio" name="cita" value="si" onchange="toggleCitaFields()"> Sí</label>
+        <label><input type="radio" name="cita" value="no" checked onchange="toggleCitaFields()"> No</label>
+      </div>
+    </div>
+    <div id="citaFields" style="display:none">
+      <div class="modal-field">
+        <label>¿Llegó puntual?</label>
+        <div class="modal-cita">
+          <label><input type="radio" name="puntual" value="si" checked> Sí</label>
+          <label><input type="radio" name="puntual" value="no"> No</label>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Estudios agendados (con cita)</label>
+        <div class="modal-checks" id="regEstudiosCita"></div>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label id="lblExtras">Estudios solicitados</label>
+      <div class="modal-checks" id="regEstudiosExtra"></div>
+    </div>
+    <div class="modal-field" id="regSangradoField" style="display:none">
+      <label>⚠️ Alerta: ¿El paciente reporta sangrado?</label>
+      <div class="modal-cita">
+        <label><input type="radio" name="sangrado" value="si"> Sí — Prioridad</label>
+        <label><input type="radio" name="sangrado" value="no" checked> No</label>
+      </div>
+    </div>
+    <div class="modal-error" id="regError"></div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeRegister()">Cancelar</button>
+      <button class="modal-btn confirm" onclick="confirmarRegistro()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDmY0aplp08pEj-YBuNqOgLXbn2wKqxw-Y",
+  authDomain: "clinflow-b3f3c.firebaseapp.com",
+  projectId: "clinflow-b3f3c",
+  databaseURL: "https://clinflow-b3f3c-default-rtdb.firebaseio.com",
+  storageBucket: "clinflow-b3f3c.firebasestorage.app",
+  messagingSenderId: "876687888739",
+  appId: "1:876687888739:web:71396b61ce552d3fa74356"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window.resetSim = resetSim;
+window.chStaff = chStaff;
+window.openRegister = openRegister;
+window.closeRegister = closeRegister;
+window.confirmarRegistro = confirmarRegistro;
+window.toggleEstudio = toggleEstudio;
+window.togglePause = togglePause;
+window.toggleCitaFields = toggleCitaFields;
+window.generarReporte = generarReporte;
+window.toggleFolioFields = toggleFolioFields;
+window.buscarFolio = buscarFolio;
+
+// ── FOLIOS PRECARGADOS ──
+const FOLIOS_DB={"SD-2026-0001":{"nombre":"María García López","sexo":"M","edad":42,"estudios":["Laboratorio","Mastografia","Ultrasonido"]},"SD-2026-0002":{"nombre":"Carlos Hernández Ruiz","sexo":"H","edad":55,"estudios":["Laboratorio","Electrocardiograma"]},"SD-2026-0003":{"nombre":"Ana Sofía Martínez","sexo":"M","edad":28,"estudios":["Papanicolaou","Ultrasonido"]},"SD-2026-0004":{"nombre":"Roberto Juárez Mendoza","sexo":"H","edad":63,"estudios":["Laboratorio","Densitometria","Rayos X"]},"SD-2026-0005":{"nombre":"Laura Fernández Castro","sexo":"M","edad":37,"estudios":["Laboratorio","Examen de la Vista","Nutricion"]},"SD-2026-0006":{"nombre":"José Antonio Pérez","sexo":"H","edad":48,"estudios":["Tomografia","Rayos X"]},"SD-2026-0007":{"nombre":"Guadalupe Sánchez Flores","sexo":"M","edad":51,"estudios":["Mastografia","Densitometria","Laboratorio"]},"SD-2026-0008":{"nombre":"Diego Morales Vega","sexo":"H","edad":30,"estudios":["Laboratorio","Examen de la Vista"]},"SD-2026-0009":{"nombre":"Patricia Romero Luna","sexo":"M","edad":45,"estudios":["Resonancia Magnetica","Laboratorio","Electrocardiograma"]},"SD-2026-0010":{"nombre":"Fernando Torres Ríos","sexo":"H","edad":39,"estudios":["Ultrasonido","Rayos X","Nutricion"]},"SD-DEMO-001":{"nombre":"María Ramírez Torres","sexo":"M","edad":32,"estudios":["Laboratorio","Ultrasonido"]},"SD-DEMO-002":{"nombre":"Roberto Díaz Salinas","sexo":"H","edad":58,"estudios":["Densitometria","Tomografia","Laboratorio"]},"SD-DEMO-003":{"nombre":"Ana Lucía Vega","sexo":"M","edad":45,"estudios":["Papanicolaou","Ultrasonido","Mastografia"]},"SD-DEMO-004":{"nombre":"Carlos Mendoza Ríos","sexo":"H","edad":41,"estudios":["Electrocardiograma","Rayos X"]},"SD-DEMO-005":{"nombre":"Lucía Hernández Paz","sexo":"M","edad":29,"estudios":["Laboratorio","Examen de la Vista"]},"SD-DEMO-006":{"nombre":"Pedro Sánchez Mora","sexo":"H","edad":67,"estudios":["Resonancia Magnetica","Laboratorio"]},"SD-DEMO-007":{"nombre":"Sofía Gutiérrez Luna","sexo":"M","edad":52,"estudios":["Laboratorio","Nutricion","Densitometria"]},"SD-DEMO-008":{"nombre":"Jorge Flores Castillo","sexo":"H","edad":35,"estudios":["Ultrasonido","Rayos X"]}};
+let folioActual=null;
+
+function toggleFolioFields(){
+  const conFolio=document.querySelector('input[name="tipoReg"]:checked').value==='conFolio';
+  document.getElementById('folioFields').style.display=conFolio?'block':'none';
+  document.getElementById('manualFields').style.display=conFolio?'none':'block';
+  if(!conFolio){
+    folioActual=null;
+    document.getElementById('folioStatus').textContent='';
+    document.getElementById('regFolio').value='';
+    document.getElementById('citaPreviaField').style.display='block';
+  }
+}
+
+function buscarFolio(){
+  const folio=document.getElementById('regFolio').value.trim().toUpperCase();
+  const status=document.getElementById('folioStatus');
+  if(!folio){status.innerHTML='<span style="color:var(--danger)">⚠ Ingresa un folio</span>';return;}
+  const data=FOLIOS_DB[folio];
+  if(!data){
+    status.innerHTML='<span style="color:var(--danger)">❌ Folio no encontrado</span>';
+    folioActual=null;
+    return;
+  }
+  folioActual=data;
+  status.innerHTML=`<span style="color:var(--primary)">✅ ${data.nombre} · ${data.sexo==='M'?'Mujer':'Hombre'} · ${data.edad} años · ${data.estudios.join(', ')}</span>`;
+  // Con folio = con cita, ocultar la pregunta
+  document.getElementById('citaPreviaField').style.display='none';
+  document.querySelector('input[name="cita"][value="si"]').checked=true;
+  // Auto-fill cita fields with folio studies
+  selectedCita=new Set(data.estudios);
+  document.querySelector('input[name="cita"][value="si"]').checked=true;
+  toggleCitaFields();
+  // Mark folio studies as selected in cita checkboxes
+  document.querySelectorAll('#regEstudiosCita .modal-check').forEach(el=>{
+    const area=el.dataset.area;
+    if(data.estudios.includes(area)) el.classList.add('sel');
+    else el.classList.remove('sel');
+  });
+  selectedEstudios=new Set([...selectedCita,...selectedExtra]);
+  document.getElementById('regSangradoField').style.display=selectedEstudios.has('Ultrasonido')?'block':'none';
+}
+
+function staffConfirmarLlegada(pid){
+  const p=patients.find(x=>x.id===pid);
+  if(p&&p.status==='called'){
+    p.confirmarLlegada();
+    writeState();
+    updateUI();
+    selectPatient(pid);
+  }
+}
+
+function staffFinalizarEstudio(pid){
+  const p=patients.find(x=>x.id===pid);
+  if(p&&p.status==='served'){
+    p.historial[p.historial.length-1].mins=p.timeLeft;
+    p.completarEstudio();
+    tryAssign();
+    writeState();
+    updateUI();
+    selectPatient(pid);
+  }
+}
+
+window.staffConfirmarLlegada=staffConfirmarLlegada;
+window.staffFinalizarEstudio=staffFinalizarEstudio;
+
+// ── GENERADOR DE REPORTE DIARIO ──
+async function generarReporte(){
+  // Cargar SheetJS si no está cargado
+  if(!window.XLSX){
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    document.head.appendChild(s);
+    await new Promise(r=>s.onload=r);
+  }
+
+  const hoy=new Date();
+  const fecha=`${hoy.getDate()}/${hoy.getMonth()+1}/${hoy.getFullYear()}`;
+  const sucursal=document.getElementById('sucursalSel').value||'—';
+
+  // Leer encuestas desde Firebase
+  let surveys={};
+  try{
+    const snap=await get(ref(db,'clinica_sim/surveys'));
+    if(snap.exists()) surveys=snap.val();
+  }catch(e){}
+
+  // ── Hoja 1: Resumen ──
+  const totalAtendidos=patients.filter(p=>p.status==='done').length;
+  const totalEnProceso=patients.filter(p=>p.status!=='done'&&p.status!=='waiting').length;
+  const totalEsperando=patients.filter(p=>p.status==='waiting'&&p.pendientes.length>0).length;
+  const totalServicios=patients.reduce((s,p)=>s+p.historial.length,0);
+  const ratings=Object.values(surveys).map(s=>s.rating).filter(r=>r>0);
+  const promRating=ratings.length?Math.round(ratings.reduce((a,b)=>a+b,0)/ratings.length*10)/10:0;
+
+  const resumen=[
+    ['REPORTE DIARIO — CLINFLOW'],
+    ['Fecha', fecha],
+    ['Sucursal', sucursal],
+    [''],
+    ['ESTADÍSTICAS GENERALES'],
+    ['Total pacientes registrados', totalLlegados],
+    ['Pacientes atendidos (completados)', totalAtendidos],
+    ['Pacientes en proceso', totalEnProceso],
+    ['Pacientes en espera', totalEsperando],
+    ['Total servicios realizados', totalServicios],
+    [''],
+    ['SATISFACCIÓN'],
+    ['Encuestas recibidas', ratings.length],
+    ['Calificación promedio', promRating+' / 5'],
+    ['Distribución:', ''],
+    ['⭐⭐⭐⭐⭐ (5)', ratings.filter(r=>r===5).length],
+    ['⭐⭐⭐⭐ (4)', ratings.filter(r=>r===4).length],
+    ['⭐⭐⭐ (3)', ratings.filter(r=>r===3).length],
+    ['⭐⭐ (2)', ratings.filter(r=>r===2).length],
+    ['⭐ (1)', ratings.filter(r=>r===1).length],
+  ];
+
+  // ── Hoja 2: Servicios por área ──
+  const serviciosHeader=['Área de servicio','Servicios realizados','Tiempo promedio (min)','Promedio de espera en fila (min)'];
+  const serviciosData=[serviciosHeader];
+  for(const area of AREA_IDS){
+    const reales=tiemposReales[area]||[];
+    const count=reales.length;
+    const promAtencion=count?Math.round(reales.reduce((s,t)=>s+t,0)/count*10)/10:0;
+    const esperas=tiemposEspera[area]||[];
+    const promEspera=esperas.length?Math.round(esperas.reduce((s,t)=>s+t,0)/esperas.length*10)/10:0;
+    serviciosData.push([area, count, promAtencion, promEspera]);
+  }
+  serviciosData.push(['','','','']);
+  serviciosData.push(['TOTAL', totalServicios, '','']);
+
+  // ── Hoja 3: Pacientes ──
+  const pacHeader=['Turno','Nombre','Sexo','Edad','Tipo','Estudios agendados','Estudios extra','Servicios completados','Estado'];
+  const pacData=[pacHeader];
+  for(const p of patients){
+    pacData.push([
+      p.id,
+      p.nombre,
+      p.sexo==='M'?'Mujer':'Hombre',
+      p.edad,
+      p.tipoCita==='urgente'?'Urgente':(p.tipoCita==='cita'?'Con cita':'Sin cita'),
+      (p.estudiosCita||[]).join(', '),
+      (p.estudiosExtra||[]).join(', '),
+      p.historial.map(h=>h.area+' ('+h.mins+' min)').join(', '),
+      p.status==='done'?'Completado':(p.status==='served'?'En atención':(p.status==='called'?'Llamado':'En espera'))
+    ]);
+  }
+
+  // ── Hoja 4: Encuestas ──
+  const encHeader=['Turno','Nombre','Calificación','Comentario'];
+  const encData=[encHeader];
+  for(const [pid,s] of Object.entries(surveys)){
+    const p=patients.find(x=>x.id===parseInt(pid));
+    encData.push([
+      parseInt(pid),
+      p?p.nombre:'—',
+      s.rating,
+      s.comment||''
+    ]);
+  }
+
+  // Generar archivo
+  const wb=XLSX.utils.book_new();
+  const ws1=XLSX.utils.aoa_to_sheet(resumen);
+  ws1['!cols']=[{wch:35},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws1,'Resumen');
+
+  const ws2=XLSX.utils.aoa_to_sheet(serviciosData);
+  ws2['!cols']=[{wch:25},{wch:20},{wch:22},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Servicios');
+
+  const ws3=XLSX.utils.aoa_to_sheet(pacData);
+  ws3['!cols']=[{wch:8},{wch:20},{wch:8},{wch:6},{wch:12},{wch:30},{wch:30},{wch:40},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Pacientes');
+
+  const ws4=XLSX.utils.aoa_to_sheet(encData);
+  ws4['!cols']=[{wch:8},{wch:20},{wch:12},{wch:50}];
+  XLSX.utils.book_append_sheet(wb,ws4,'Encuestas');
+
+  const nombreArchivo=`ClinFlow_Reporte_${sucursal}_${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}.xlsx`;
+  XLSX.writeFile(wb, nombreArchivo);
+}
+
+// ── Fecha actual ──
+const hoy=new Date();
+const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+document.getElementById('fechaHoy').textContent=`${hoy.getDate()} ${meses[hoy.getMonth()]} ${hoy.getFullYear()}`;
+
+// ── SUCURSALES Y CONSULTORIOS (datos reales de Salud Digna) ──
+const SUCURSALES_POR_ESTADO={"Aguascalientes": ["AGUASCALIENTES", "AGUASCALIENTES OJO CALIENTE", "AGUASCALIENTES UNIVERSIDAD"], "Baja California": ["ENSENADA", "ENSENADA LOMA DORADA", "MEXICALI", "MEXICALI LAZARO CARDENAS", "MEXICALI PEDREGAL", "MEXICALI SERVICIOS", "ROSARITO", "SAN LUIS RIO COLORADO", "TIJUANA", "TIJUANA CASA BLANCA", "TIJUANA CENTRO", "TIJUANA CUCAPAH", "TIJUANA MATAMOROS", "TIJUANA OTAY"], "Campeche": ["CAMPECHE"], "Chiapas": ["SAN CRISTOBAL DE LAS CASAS", "TAPACHULA", "TUXTLA GUTIERREZ", "TUXTLA GUTIERREZ 11 NORTE", "TUXTLA GUTIERREZ 5TA NORTE"], "Chihuahua": ["CHIHUAHUA", "CHIHUAHUA DEPORTISTAS", "CHIHUAHUA NUEVA ESPAÑA", "CIUDAD JUAREZ", "CIUDAD JUAREZ CLOUTHIER", "CIUDAD JUAREZ GOMEZ MORIN", "CIUDAD JUAREZ TRONCOSO", "DELICIAS"], "Ciudad de México": ["ALVARO OBREGON", "ALVARO OBREGON PORTALES", "ALVARO OBREGON TIZAPAN", "AZCAPOTZALCO", "BENITO JUAREZ", "BENITO JUAREZ NARVARTE", "COYOACÁN", "COYOACÁN DIVISIÓN NORTE", "CUAJIMALPA", "CUAJIMALPAAA", "CUAUHTEMOC", "CUAUHTEMOC DOCTORES", "CUAUHTEMOC INSURGENTES", "CULHUACAN", "GUSTAVO A. MADERO", "GUSTAVO A. MADERO CUAUTEPEC", "GUSTAVO A. MADERO PLAZA MISTERIOS", "GUSTAVO A. MADERO TICOMAN", "GUSTAVO A.MADERO PROVIDENCIA", "IZTACALCO LA VIGA", "IZTAPALAPA", "IZTAPALAPA AZTAHUACAN", "IZTAPALAPA CENTRO", "IZTAPALAPA LEYES DE REFORMA", "MIGUEL HIDALGO", "MIGUEL HIDALGO OBSERVATORIO", "TLALPAN", "XOCHIMILCO"], "Coahuila": ["SALTILLO", "SALTILLO NORTE", "TORREON", "TORREON DIAGONAL REFORMA", "TORREON PLAZA TRIANA"], "Colima": ["COLIMA", "MANZANILLO"], "Durango": ["DURANGO", "DURANGO DOMINGO ARRIETA", "DURANGO JUVENTUD", "GOMEZ PALACIO"], "Estado de México": ["ATIZAPAN DE ZARAGOZA", "CHALCO", "CHICOLOAPAN", "CHIMALHUACAN", "CIUDAD AZTECA", "CLUSTER EDOMEX", "COACALCO", "CUAUTITLAN", "CUAUTITLAN IZCALLI", "ECATEPEC", "ECATEPEC BICENTENARIO", "ECATEPEC LOPEZ PORTILLO", "ECATEPEC SAN AGUSTIN", "ECATEPEC SUPER PLAZA", "HUIXQUILUCAN", "IXTAPALUCA", "IXTAPALUCA PATIO AYOTLA", "LA PAZ", "LERMA DE VILLADA", "LOS REYES-LA PAZ", "METEPEC", "NAUCALPAN", "NAUCALPAN SAN MATEO", "NAUCALPAN SATELITE", "NEZAHUALCOYOTL GUSTAVO BAZ", "NEZAHUALCÓYOTL", "NICOLAS ROMERO", "RIO DE LOS REMEDIOS", "TECAMAC", "TECAMAC CENTRO", "TEXCOCO", "TLALNEPANTLA", "TLALNEPANTLA GUSTAVO BAZ", "TLALNEPANTLA REYES HEROLES", "TLALNEPANTLA SANTA MONICA", "TOLUCA", "TOLUCA CENTRAL", "TULTITLAN", "TULTITLAN SAN PABLO DE SALINAS", "VALLE DE CHALCO TEZOZOMOC"], "Guanajuato": ["CELAYA", "CELAYA TECNOLOGICO", "IRAPUATO", "IRAPUATO LOS REYES", "LEON", "LEON CAMPESTRE", "LEON FRANCISCO VILLA", "LEON HIDALGO", "LEON OBELISCO", "LEON SAN JUAN BOSCO", "LEON SAN PEDRO", "LEON TORRES LANDA", "MOROLEON", "SALAMANCA", "SAN FRANCISCO DEL RINCON", "SILAO"], "Guerrero": ["ACAPULCO", "ACAPULCO DIAMANTE", "ACAPULCO EL COLOSO", "ACAPULCO RENACIMIENTO"], "Hidalgo": ["PACHUCA"], "Jalisco": ["EL SALTO", "GUADALAJARA AMERICAS", "GUADALAJARA CIRCUNVALACION", "GUADALAJARA CRISTOBAL COLON", "GUADALAJARA MARIANO OTERO", "GUADALAJARA REFORMA", "GUADALAJARA SAN JUAN", "GUADALAJARA TETLAN", "GUADALAJARA WASHINGTON", "PUERTO VALLARTA", "TLAJOMULCO", "TLAJOMULCO CENTRO", "TLAQUEPAQUE", "TLAQUEPAQUE NIÑOS HEROES", "TONALA TONALTECAS", "ZAPOPAN CENTRO", "ZAPOPAN LAS AGUILAS", "ZAPOTLANEJO"], "Michoacán": ["MORELIA", "MORELIA 3 PUENTES", "MORELIA PASEO DE LA REPUBLICA", "URUAPAN", "ZAMORA"], "Morelos": ["CUAUTLA", "CUERNAVACA", "CUERNAVACA PLAN DE AYALA"], "Nayarit": ["TEPIC"], "Nuevo León": ["APODACA PLAZA CITADINA", "APODACA PLAZA HUINALA", "APODACA SAN MIGUEL", "CADEREYTA JIMENEZ", "ESCOBEDO PLAZA LOS GIRASOLES", "GARCIA", "GUADALUPE", "GUADALUPE AV JUAREZ", "GUADALUPE CENTRO", "JUAREZ", "MONTERREY", "MONTERREY CENTRIKA", "MONTERREY LA FE", "MONTERREY LAZARO CARDENAS", "MONTERREY LINCOLN", "MONTERREY SAN BERNABE", "SAN NICOLAS DE LOS GARZA", "SAN NICOLAS PLAZA OPCION", "SAN NICOLAS SANTO DOMINGO", "SANTA CATARINA", "SANTA CATARINA CLOUTHIER"], "Oaxaca": ["JUCHITAN", "OAXACA", "OAXACA AV UNIVERSIDAD", "SALINA CRUZ"], "Puebla": ["PUEBLA", "PUEBLA ANGELOPOLIS", "PUEBLA AZALEAS", "PUEBLA AZCARATE", "PUEBLA CAPU", "PUEBLA EL PORVENIR", "PUEBLA MUNICIPIO LIBRE", "PUEBLA SAN SEBASTIAN", "PUEBLA XILOTZINGO", "SAN ANDRES CHOLULA", "SAN MARTIN TEXMELUCAN", "SAN PEDRO CHOLULA", "TEHUACAN"], "Querétaro": ["CORREGIDORA EL PUEBLITO", "QUERETARO AV DE LA LUZ", "QUERETARO EJERCITO REPUBLICANO", "QUERETARO REVOLUCION", "QUERETARO SUR", "QUERÉTARO", "QUERÉTARO PIE DE LA CUESTA", "SAN JUAN DEL RIO"], "Quintana Roo": ["CANCUN", "CANCUN LOPEZ PORTILLO", "PLAYA DEL CARMEN"], "San Luis Potosí": ["CIUDAD VALLES", "SAN LUIS POTOSI", "SAN LUIS POTOSI ACCESO NORTE", "SAN LUIS POTOSI DE GALVEZ", "SAN LUIS POTOSI MUÑOZ"], "Sinaloa": ["CULIACAN", "CULIACAN CAÑADAS", "CULIACAN COLEGIO MILITAR", "CULIACAN LA CONQUISTA", "CULIACAN LAS TORRES", "CULIACAN NAKAYAMA", "CULIACAN PLAZA ALGUIER", "CULIACAN UNIVERSITARIOS", "EL FUERTE", "ESCUINAPA", "GUAMUCHIL", "GUAMUCHIL CENTRO", "GUASAVE", "JUAN JOSE RIOS", "LOS MOCHIS", "LOS MOCHIS LOS ALAMOS", "LOS MOCHIS ROSALES", "LOS PINOS", "MAZATLAN", "MAZATLAN JUAREZ", "NAVOJOA", "NAVOLATO"], "Sonora": ["HERMOSILLO", "HERMOSILLO MORELOS", "HERMOSILLO PALO VERDE", "HERMOSILLO SOLIDARIDAD", "NOGALES", "OBREGON"], "Tabasco": ["CARDENAS", "VILLAHERMOSA GREGORIO MENDEZ", "VILLAHERMOSA TABASCO"], "Tamaulipas": ["CIUDAD VICTORIA", "MATAMOROS", "NUEVO LAREDO", "REYNOSA", "TAMPICO", "TAMPICO EJERCITO MEXICANO"], "Tlaxcala": ["TLAXCALA"], "Veracruz": ["BOCA DEL RIO", "BOCA DEL RIO DIAZ MIRON", "COATZACOALCOS", "CORDOBA", "POZA RICA", "VERACRUZ", "VERACRUZ NORTE", "VERACRUZ VALENTE DIAZ", "XALAPA", "XALAPA LAZARO CARDENAS"], "Yucatán": ["MERIDA", "MERIDA ALTABRISA", "MERIDA BUENA VISTA", "MERIDA CANEK"], "Zacatecas": ["ZACATECAS", "ZACATECAS ADOLFO LOPEZ MATEOS"], "Otros": ["CAMPUS CSI", "CENTRO DE ENTRENAMIENTO Y CERTIFICACION", "CNR VALLE DE MEXICO", "DIF CNOP", "HEMODIALISIS TOLUCA", "MANAGUA", "PARQUE REVOLUCION", "TOMA COVID PRIMAVERA", "VALLE DE GUADALUPE", "VISTA HERMOSA"]};
+const CONSULTORIOS_SUCURSAL={"ACAPULCO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ACAPULCO DIAMANTE": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ACAPULCO EL COLOSO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ACAPULCO RENACIMIENTO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "AGUASCALIENTES": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "AGUASCALIENTES OJO CALIENTE": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "AGUASCALIENTES UNIVERSIDAD": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ALVARO OBREGON": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ALVARO OBREGON PORTALES": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ALVARO OBREGON TIZAPAN": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "APODACA PLAZA CITADINA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "APODACA PLAZA HUINALA": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "APODACA SAN MIGUEL": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ATIZAPAN DE ZARAGOZA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "AZCAPOTZALCO": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "BENITO JUAREZ": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "BENITO JUAREZ NARVARTE": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "BOCA DEL RIO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "BOCA DEL RIO DIAZ MIRON": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CADEREYTA JIMENEZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CAMPECHE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CAMPUS CSI": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CANCUN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CANCUN LOPEZ PORTILLO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CARDENAS": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CELAYA": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CELAYA TECNOLOGICO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CENTRO DE ENTRENAMIENTO Y CERTIFICACION": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CHALCO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CHICOLOAPAN": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CHIHUAHUA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CHIHUAHUA DEPORTISTAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CHIHUAHUA NUEVA ESPAÑA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CHIMALHUACAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CIUDAD AZTECA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CIUDAD JUAREZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CIUDAD JUAREZ CLOUTHIER": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CIUDAD JUAREZ GOMEZ MORIN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CIUDAD JUAREZ TRONCOSO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CIUDAD VALLES": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CIUDAD VICTORIA": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CLUSTER EDOMEX": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CNR VALLE DE MEXICO": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "COACALCO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "COATZACOALCOS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "COLIMA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CORDOBA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CORREGIDORA EL PUEBLITO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "COYOACÁN": {"Laboratorio": 1, "Nutricion": 2, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "COYOACÁN DIVISIÓN NORTE": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAJIMALPA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAJIMALPAAA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAUHTEMOC": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAUHTEMOC DOCTORES": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAUHTEMOC INSURGENTES": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAUTITLAN": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAUTITLAN IZCALLI": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUAUTLA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUERNAVACA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CUERNAVACA PLAN DE AYALA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULHUACAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN CAÑADAS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN COLEGIO MILITAR": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN LA CONQUISTA": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN LAS TORRES": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN NAKAYAMA": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN PLAZA ALGUIER": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "CULIACAN UNIVERSITARIOS": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "DELICIAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "DIF CNOP": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "DURANGO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "DURANGO DOMINGO ARRIETA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "DURANGO JUVENTUD": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ECATEPEC": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ECATEPEC BICENTENARIO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ECATEPEC LOPEZ PORTILLO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ECATEPEC SAN AGUSTIN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ECATEPEC SUPER PLAZA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "EL FUERTE": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "EL SALTO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ENSENADA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ENSENADA LOMA DORADA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ESCOBEDO PLAZA LOS GIRASOLES": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ESCUINAPA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GARCIA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GOMEZ PALACIO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA AMERICAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA CIRCUNVALACION": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA CRISTOBAL COLON": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA MARIANO OTERO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA REFORMA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA SAN JUAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA TETLAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALAJARA WASHINGTON": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALUPE": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALUPE AV JUAREZ": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUADALUPE CENTRO": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUAMUCHIL": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUAMUCHIL CENTRO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUASAVE": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUSTAVO A. MADERO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUSTAVO A. MADERO CUAUTEPEC": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUSTAVO A. MADERO PLAZA MISTERIOS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUSTAVO A. MADERO TICOMAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "GUSTAVO A.MADERO PROVIDENCIA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "HEMODIALISIS TOLUCA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "HERMOSILLO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "HERMOSILLO MORELOS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "HERMOSILLO PALO VERDE": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "HERMOSILLO SOLIDARIDAD": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "HUIXQUILUCAN": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IRAPUATO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IRAPUATO LOS REYES": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IXTAPALUCA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IXTAPALUCA PATIO AYOTLA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IZTACALCO LA VIGA": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IZTAPALAPA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IZTAPALAPA AZTAHUACAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IZTAPALAPA CENTRO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "IZTAPALAPA LEYES DE REFORMA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "JUAN JOSE RIOS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "JUAREZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "JUCHITAN": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LA PAZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON CAMPESTRE": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON FRANCISCO VILLA": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON HIDALGO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON OBELISCO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON SAN JUAN BOSCO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON SAN PEDRO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LEON TORRES LANDA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LERMA DE VILLADA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LOS MOCHIS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LOS MOCHIS LOS ALAMOS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LOS MOCHIS ROSALES": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LOS PINOS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "LOS REYES-LA PAZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MANAGUA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MANZANILLO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MATAMOROS": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MAZATLAN": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MAZATLAN JUAREZ": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MERIDA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MERIDA ALTABRISA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MERIDA BUENA VISTA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MERIDA CANEK": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "METEPEC": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MEXICALI": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MEXICALI LAZARO CARDENAS": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MEXICALI PEDREGAL": {"Laboratorio": 20, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MEXICALI SERVICIOS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MIGUEL HIDALGO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MIGUEL HIDALGO OBSERVATORIO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MONTERREY": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MONTERREY CENTRIKA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MONTERREY LA FE": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MONTERREY LAZARO CARDENAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MONTERREY LINCOLN": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MONTERREY SAN BERNABE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MORELIA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MORELIA 3 PUENTES": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MORELIA PASEO DE LA REPUBLICA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "MOROLEON": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NAUCALPAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NAUCALPAN SAN MATEO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NAUCALPAN SATELITE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NAVOJOA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NAVOLATO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NEZAHUALCOYOTL GUSTAVO BAZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NEZAHUALCÓYOTL": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NICOLAS ROMERO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NOGALES": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "NUEVO LAREDO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "OAXACA": {"Laboratorio": 3, "Nutricion": 3, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "OAXACA AV UNIVERSIDAD": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "OBREGON": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PACHUCA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PARQUE REVOLUCION": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PLAYA DEL CARMEN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "POZA RICA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA ANGELOPOLIS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA AZALEAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA AZCARATE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA CAPU": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA EL PORVENIR": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA MUNICIPIO LIBRE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA SAN SEBASTIAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUEBLA XILOTZINGO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "PUERTO VALLARTA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "QUERETARO AV DE LA LUZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "QUERETARO EJERCITO REPUBLICANO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "QUERETARO REVOLUCION": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "QUERETARO SUR": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "QUERÉTARO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "QUERÉTARO PIE DE LA CUESTA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "REYNOSA": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "RIO DE LOS REMEDIOS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ROSARITO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SALAMANCA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SALINA CRUZ": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SALTILLO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SALTILLO NORTE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN ANDRES CHOLULA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN CRISTOBAL DE LAS CASAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN FRANCISCO DEL RINCON": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN JUAN DEL RIO": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN LUIS POTOSI": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN LUIS POTOSI ACCESO NORTE": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN LUIS POTOSI DE GALVEZ": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN LUIS POTOSI MUÑOZ": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN LUIS RIO COLORADO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN MARTIN TEXMELUCAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN NICOLAS DE LOS GARZA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN NICOLAS PLAZA OPCION": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN NICOLAS SANTO DOMINGO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SAN PEDRO CHOLULA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SANTA CATARINA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SANTA CATARINA CLOUTHIER": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "SILAO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TAMPICO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TAMPICO EJERCITO MEXICANO": {"Laboratorio": 2, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TAPACHULA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TECAMAC": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TECAMAC CENTRO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TEHUACAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TEPIC": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TEXCOCO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TIJUANA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TIJUANA CASA BLANCA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TIJUANA CENTRO": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TIJUANA CUCAPAH": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TIJUANA MATAMOROS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TIJUANA OTAY": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLAJOMULCO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLAJOMULCO CENTRO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLALNEPANTLA": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLALNEPANTLA GUSTAVO BAZ": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLALNEPANTLA REYES HEROLES": {"Laboratorio": 5, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLALNEPANTLA SANTA MONICA": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLALPAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLAQUEPAQUE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLAQUEPAQUE NIÑOS HEROES": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TLAXCALA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TOLUCA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TOLUCA CENTRAL": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TOMA COVID PRIMAVERA": {"Laboratorio": 6, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TONALA TONALTECAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TORREON": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TORREON DIAGONAL REFORMA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TORREON PLAZA TRIANA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TULTITLAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TULTITLAN SAN PABLO DE SALINAS": {"Laboratorio": 1, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TUXTLA GUTIERREZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TUXTLA GUTIERREZ 11 NORTE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "TUXTLA GUTIERREZ 5TA NORTE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "URUAPAN": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VALLE DE CHALCO TEZOZOMOC": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VALLE DE GUADALUPE": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VERACRUZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VERACRUZ NORTE": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VERACRUZ VALENTE DIAZ": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VILLAHERMOSA GREGORIO MENDEZ": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VILLAHERMOSA TABASCO": {"Laboratorio": 3, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "VISTA HERMOSA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "XALAPA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "XALAPA LAZARO CARDENAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "XOCHIMILCO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ZACATECAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ZACATECAS ADOLFO LOPEZ MATEOS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ZAMORA": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ZAPOPAN CENTRO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ZAPOPAN LAS AGUILAS": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 2, "Ultrasonido": 2, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}, "ZAPOTLANEJO": {"Laboratorio": 4, "Nutricion": 1, "Examen de la Vista": 1, "Densitometria": 1, "Mastografia": 1, "Papanicolaou": 1, "Rayos X": 1, "Ultrasonido": 1, "Electrocardiograma": 1, "Tomografia": 1, "Resonancia Magnetica": 1}};
+
+// ── Funciones de selector cascada Estado → Sucursal ──
+function initEstados(){
+  const sel=document.getElementById('estadoSel');
+  for(const estado of Object.keys(SUCURSALES_POR_ESTADO).sort()){
+    const opt=document.createElement('option');
+    opt.value=estado;opt.textContent=estado;
+    sel.appendChild(opt);
+  }
+  // Default: Aguascalientes
+  sel.value='Aguascalientes';
+  cambiarEstado();
+}
+
+function cambiarEstado(){
+  const estado=document.getElementById('estadoSel').value;
+  const sucSel=document.getElementById('sucursalSel');
+  sucSel.innerHTML='<option value="">— Sucursal —</option>';
+  if(!estado||!SUCURSALES_POR_ESTADO[estado]) return;
+  for(const suc of SUCURSALES_POR_ESTADO[estado]){
+    const opt=document.createElement('option');
+    opt.value=suc;opt.textContent=suc;
+    sucSel.appendChild(opt);
+  }
+  // Auto-seleccionar primera sucursal
+  if(SUCURSALES_POR_ESTADO[estado].length>0){
+    sucSel.value=SUCURSALES_POR_ESTADO[estado][0];
+    cambiarSucursal();
+  }
+}
+
+function cambiarSucursal(){
+  const suc=document.getElementById('sucursalSel').value;
+  if(!suc||!CONSULTORIOS_SUCURSAL[suc]) return;
+  // Actualizar staffMap con los consultorios reales de la sucursal
+  const caps=CONSULTORIOS_SUCURSAL[suc];
+  for(const area of AREA_IDS){
+    staffMap[area]=caps[area]||1;
+  }
+  checkDemanda();
+  updateUI();
+}
+window.cambiarEstado=cambiarEstado;
+window.cambiarSucursal=cambiarSucursal;
+
+// ── PREDICCIÓN DE DEMANDA (XGBoost) ──
+const DEMANDA_PRED={"CULIACAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 0, "4_1": 0, "5_0": 0, "5_1": 0, "6_0": 0, "6_1": 0}, "LOS MOCHIS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 2, "3_1": 2, "4_0": 2, "4_1": 0, "5_0": 0, "5_1": 0, "6_0": 0, "6_1": 0}, "MAZATLAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "GUASAVE": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MEXICALI": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TIJUANA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "NAVOLATO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 2, "3_1": 2, "4_0": 0, "4_1": 0, "5_0": 0, "5_1": 0, "6_0": 0, "6_1": 0}, "MEXICALI PEDREGAL": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "OBREGON": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "AGUASCALIENTES": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "LEON": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TIJUANA CENTRO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "HERMOSILLO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "ENSENADA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CULIACAN CA\u00d1ADAS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "GUADALAJARA AMERICAS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "GUADALAJARA SAN JUAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "COYOAC\u00c1N": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 0, "4_1": 0, "5_0": 0, "5_1": 0, "6_0": 0, "6_1": 0}, "SALTILLO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "LEON OBELISCO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "ECATEPEC": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TEPIC": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "QUER\u00c9TARO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "ZAPOPAN LAS AGUILAS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "AZCAPOTZALCO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "DURANGO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TORREON": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "PUEBLA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TOLUCA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MORELIA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "GUADALAJARA TETLAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MONTERREY": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "VISTA HERMOSA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "VERACRUZ": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "NAVOJOA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "JUCHITAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CIUDAD AZTECA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TONALA TONALTECAS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "GUSTAVO A. MADERO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "IRAPUATO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "CUAUHTEMOC": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "TLALNEPANTLA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "ATIZAPAN DE ZARAGOZA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "VALLE DE GUADALUPE": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "IZTAPALAPA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "SAN LUIS POTOSI": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CHIHUAHUA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TLALPAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MIGUEL HIDALGO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "IXTAPALUCA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "GUADALAJARA CIRCUNVALACION": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "NEZAHUALC\u00d3YOTL": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "TUXTLA GUTIERREZ": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TECAMAC": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "IZTAPALAPA CENTRO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "LOS REYES-LA PAZ": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "RIO DE LOS REMEDIOS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "CHIMALHUACAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CHALCO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "IZTACALCO LA VIGA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CULHUACAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "PUEBLA CAPU": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "COACALCO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "TULTITLAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TOLUCA CENTRAL": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "NAUCALPAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "SAN NICOLAS DE LOS GARZA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "ZAPOPAN CENTRO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TLAJOMULCO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_1": 0, "5_1": 0, "6_1": 0}, "XALAPA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CANCUN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CULIACAN LAS TORRES": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "PUEBLA XILOTZINGO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "METEPEC": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MERIDA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CELAYA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CEC-VALLE DE MEXICO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "SANTA CATARINA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "SAN CRISTOBAL DE LAS CASAS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CUERNAVACA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "URUAPAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CORDOBA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "OAXACA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "VILLAHERMOSA TABASCO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "QUER\u00c9TARO PIE DE LA CUESTA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TAMPICO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "GUADALUPE": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "ACAPULCO": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "NOGALES": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "SALAMANCA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "ZACATECAS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "PACHUCA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "LA PAZ": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "PUEBLA SAN SEBASTIAN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MONTERREY LA FE": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "REYNOSA": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "TIJUANA CUCAPAH": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "CAMPECHE": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 2, "3_1": 2, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MONTERREY LINCOLN": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}, "MATAMOROS": {"0_0": 0, "0_1": 0, "1_0": 0, "1_1": 0, "2_0": 0, "2_1": 0, "3_0": 0, "3_1": 0, "4_0": 2, "4_1": 0, "5_0": 2, "5_1": 0, "6_0": 2, "6_1": 0}};
+
+function checkDemanda(){
+  const suc=document.getElementById('sucursalSel').value;
+  const alert=document.getElementById('demandAlert');
+  if(!suc){alert.className='demand-alert';return;}
+  const hoy=new Date();
+  const dia=hoy.getDay();  // 0=Dom, 1=Lun... convertir a 0=Lun
+  const diaLun=(dia+6)%7;  // 0=Lun, 1=Mar, ..., 6=Dom
+  const quinc=(hoy.getDate()>=14&&hoy.getDate()<=16)||(hoy.getDate()>=29||hoy.getDate()<=2)?1:0;
+  const key=diaLun+'_'+quinc;
+  const pred=DEMANDA_PRED[suc]?.[key];
+  if(pred===2){
+    alert.className='demand-alert alta';
+    alert.innerHTML='⚠️ ALERTA: Se espera <b>alta saturación</b> hoy en '+suc+' — Considere reforzar personal';
+  } else if(pred===0){
+    alert.className='demand-alert baja';
+    alert.innerHTML='ℹ️ Se espera <b>baja saturación</b> hoy en '+suc;
+  } else {
+    alert.className='demand-alert';
+  }
+}
+
+
+// ── TIEMPOS DE ATENCIÓN REALES (minutos) — Salud Digna ──
+const TIEMPOS_ATENCION={
+  "Laboratorio":5.0,"Densitometria":12.05,"Electrocardiograma":6.99,
+  "Mastografia":7.88,"Nutricion":15.07,"Examen de la Vista":19.7,
+  "Papanicolaou":8.0,"Rayos X":9.95,"Resonancia Magnetica":39.28,
+  "Tomografia":14.95,"Ultrasonido":20.02
+};
+const DEFAULT_CAPACITY={"Laboratorio":4,"Densitometria":1,"Mastografia":1,"Papanicolaou":1,"Rayos X":2,"Ultrasonido":1,"Electrocardiograma":1,"Tomografia":1,"Resonancia Magnetica":1,"Nutricion":1,"Examen de la Vista":1};
+const AREA_IDS=Object.keys(DEFAULT_CAPACITY);
+const COLORS={"Laboratorio":"#2563EB","Densitometria":"#7C3AED","Mastografia":"#DB2777","Papanicolaou":"#E11D48","Rayos X":"#EA580C","Ultrasonido":"#059669","Electrocardiograma":"#0891B2","Tomografia":"#4F46E5","Resonancia Magnetica":"#7E22CE","Nutricion":"#16A34A","Examen de la Vista":"#D97706"};
+const ICONS={"Laboratorio":"🧪","Densitometria":"🦴","Mastografia":"🩺","Papanicolaou":"🔬","Rayos X":"☢️","Ultrasonido":"📡","Electrocardiograma":"❤️","Tomografia":"🧠","Resonancia Magnetica":"🧲","Nutricion":"🥗","Examen de la Vista":"👁"};
+
+// ══════════════════════════════════════════════════════════════════════
+//  CLINIFLOW — Optimizador de ruta tipo Waze
+//  ≤5 estudios: fuerza bruta (todas las permutaciones)
+//  >5 estudios: heurística greedy
+//  Recalcula dinámicamente después de cada estudio
+// ══════════════════════════════════════════════════════════════════════
+
+const PUNTAJE={urgente:1000,cita:500,walkin:10};
+
+// ── Tiempos adaptativos ──
+const MIN_MUESTRAS=3;
+const tiemposReales={};
+const tiemposEspera={};
+for(const a of AREA_IDS){tiemposReales[a]=[];tiemposEspera[a]=[];}
+
+function tiempoPromedioArea(area){
+  const reales=tiemposReales[area];
+  if(reales.length>=MIN_MUESTRAS){
+    return Math.round(reales.reduce((s,t)=>s+t,0)/reales.length*10)/10;
+  }
+  return TIEMPOS_ATENCION[area]||10;
+}
+
+function tiempoEsperaEstimado(area){
+  const fila=queueFor(area);
+  const consultorios=Math.max(1,staffMap[area]||1);
+  const tProm=tiempoPromedioArea(area);
+  return Math.ceil(fila/consultorios)*tProm;
+}
+
+function puntajePrioridad(paciente){
+  let base=PUNTAJE[paciente.tipoCita]||PUNTAJE.walkin;
+  if(paciente.sangrado) base+=2000;
+  return base;
+}
+
+// ── Snapshot del estado actual de la clínica ──
+function getEstadoClinica(){
+  const estado={};
+  for(const area of AREA_IDS){
+    const fila=queueFor(area);
+    const consultorios=Math.max(1,staffMap[area]||1);
+    const duracion=tiempoPromedioArea(area);
+    const slotsLibres=Math.max(0,consultorios-occupancy(area));
+    estado[area]={enFila:fila,duracion,consultorios,slotsLibres};
+  }
+  return estado;
+}
+
+// ── Calcular tiempo de un estudio en un estado dado ──
+function calcularTiempo(estudio,estado){
+  const d=estado[estudio];
+  if(!d) return 9999;
+  if(d.slotsLibres>0){
+    // Hay consultorio libre: espera = fila / consultorios × duración
+    return Math.ceil(d.enFila/d.consultorios)*d.duracion+d.duracion;
+  }
+  // Consultorio lleno: hay que esperar a que alguien termine + la fila
+  return (d.enFila+1)*d.duracion+d.duracion;
+}
+
+// ── Simular ruta completa ──
+function simularTiempoRuta(ruta,estadoInicial){
+  const estado=JSON.parse(JSON.stringify(estadoInicial));
+  let tiempoTotal=0;
+  for(const estudio of ruta){
+    const d=estado[estudio];
+    if(!d) continue;
+    let espera;
+    if(d.slotsLibres>0){
+      espera=Math.ceil(d.enFila/d.consultorios)*d.duracion;
+      d.slotsLibres--;
+    } else {
+      // Sin slots: penalización fuerte — el paciente NO puede entrar, debe esperar
+      // Penalizar con el doble de la duración para que el optimizador prefiera áreas libres
+      espera=(d.enFila+1)*d.duracion+d.duracion;
+    }
+    tiempoTotal+=espera+d.duracion;
+    d.enFila=Math.max(0,d.enFila-1);
+  }
+  return tiempoTotal;
+}
+
+// ── Permutaciones (solo para ≤5 estudios) ──
+function obtenerPermutaciones(arr){
+  if(arr.length<=1) return [arr];
+  const res=[];
+  for(let i=0;i<arr.length;i++){
+    const resto=arr.slice(0,i).concat(arr.slice(i+1));
+    for(const p of obtenerPermutaciones(resto)) res.push([arr[i],...p]);
+  }
+  return res;
+}
+
+// ── Fuerza bruta: mejor ruta global ──
+function calcularMejorRutaGlobal(estudios,estado){
+  const rutas=obtenerPermutaciones(estudios);
+  let mejorRuta=null,mejorTiempo=Infinity;
+  for(const ruta of rutas){
+    const t=simularTiempoRuta(ruta,estado);
+    if(t<mejorTiempo){mejorTiempo=t;mejorRuta=ruta;}
+  }
+  return{ruta:mejorRuta,tiempo:mejorTiempo};
+}
+
+// ── Greedy: ruta rápida para >5 estudios ──
+function calcularRutaGreedy(estudios,estado){
+  let pendientes=[...estudios],ruta=[];
+  const est=JSON.parse(JSON.stringify(estado));
+  while(pendientes.length>0){
+    let mejor=null,mejorT=Infinity;
+    for(const e of pendientes){
+      const t=calcularTiempo(e,est);
+      if(t<mejorT){mejorT=t;mejor=e;}
+    }
+    ruta.push(mejor);
+    pendientes=pendientes.filter(e=>e!==mejor);
+    est[mejor].enFila=Math.max(0,est[mejor].enFila-1);
+  }
+  return ruta;
+}
+
+// ── Estrategia híbrida ──
+function calcularMejorRuta(estudios,estado){
+  if(estudios.length<=5){
+    return calcularMejorRutaGlobal(estudios,estado);
+  }
+  const ruta=calcularRutaGreedy(estudios,estado);
+  return{ruta,tiempo:simularTiempoRuta(ruta,estado)};
+}
+
+let patients=[],pid=0,simTime=0,running=false,speed=1;
+let completados=0,totalLlegados=0,itvl=null;
+let staffMap=Object.assign({},DEFAULT_CAPACITY);
+let lastDecision=null,selectedPid=null;
+let selectedEstudios=new Set();
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function occupancy(a){return patients.filter(p=>p.currentArea===a&&(p.status==='served'||p.status==='called')).length;}
+function queueFor(a){return patients.filter(p=>p.pendientes.includes(a)&&p.status==='waiting').length;}
+
+class Patient{
+  constructor(id,nombre,sexo,edad,servicios,estudiosCita,estudiosExtra,citaPrevia,puntual,sangrado){
+    this.id=id;
+    this.nombre=nombre;
+    this.sexo=sexo||'';
+    this.edad=edad||0;
+    this.citaPrevia=citaPrevia;
+    this.puntual=puntual;
+    this.sangrado=sangrado;
+    this.estudiosCita=estudiosCita||[];
+    this.estudiosExtra=estudiosExtra||[];
+    // Tipo de cita para el orquestador
+    this.tipoCita=sangrado?'urgente':(citaPrevia?'cita':'walkin');
+    this.pendientes=[...servicios];
+    this.serviciosOrig=[...servicios];
+    this.historial=[];
+    this.status='waiting';
+    this.currentArea=null;
+    this.timeLeft=0;
+    this.estimados={};
+    this.waitStart=simTime; // momento en que empezó a esperar
+  }
+
+  decidirSiguiente(){
+    if(!this.pendientes.length) return null;
+    const estado=getEstadoClinica();
+    const{ruta,tiempo}=calcularMejorRuta(this.pendientes,estado);
+    if(!ruta||!ruta.length) return null;
+    // Guardar estimados para todas las áreas pendientes
+    for(const area of this.pendientes) this.estimados[area]=tiempoEsperaEstimado(area);
+    lastDecision={pid:this.id,elegido:ruta[0],tiempo,ruta,ts:simTime};
+    return ruta[0]; // siguiente estudio óptimo
+  }
+
+  enterArea(area){
+    // Registrar cuánto esperó en fila
+    const waited=simTime-this.waitStart;
+    if(waited>0) tiemposEspera[area].push(waited);
+    this.currentArea=area;
+    this.status='called';
+    this.timeLeft=0;
+    this.pendientes=this.pendientes.filter(a=>a!==area);
+  }
+  confirmarLlegada(){
+    if(this.status!=='called') return;
+    this.status='served';
+    this.timeLeft=0;
+    this.historial.push({area:this.currentArea,mins:0});
+  }
+  tick(){
+    if(this.status==='served'){
+      this.timeLeft++;
+    }
+  }
+  completarEstudio(){
+    if(this.status!=='served') return;
+    if(this.currentArea&&this.timeLeft>0){
+      tiemposReales[this.currentArea].push(this.timeLeft);
+    }
+    this.currentArea=null;
+    this.status=this.pendientes.length?'waiting':'done';
+    if(this.status==='done') completados++;
+    this.waitStart=simTime; // reiniciar para el siguiente estudio
+  }
+  toSnapshot(){
+    return{
+      id:this.id,nombre:this.nombre,sexo:this.sexo,edad:this.edad,
+      citaPrevia:this.citaPrevia,
+      puntual:this.puntual,sangrado:this.sangrado,tipoCita:this.tipoCita,
+      pendientes:this.pendientes,serviciosOrig:this.serviciosOrig,
+      historial:this.historial,status:this.status,
+      currentArea:this.currentArea,timeLeft:this.timeLeft,
+      estimados:this.estimados
+    };
+  }
+}
+
+function tryAssign(){
+  const esperando=patients
+    .filter(p=>p.status==='waiting'&&p.pendientes.length>0)
+    .sort((a,b)=>puntajePrioridad(b)-puntajePrioridad(a));
+
+  for(const p of esperando){
+    // 1. Buscar áreas con slots libres entre los pendientes del paciente
+    const libres=p.pendientes.filter(a=>(staffMap[a]-occupancy(a))>0);
+
+    if(libres.length>0){
+      // Hay áreas disponibles: elegir la de menor tiempo de atención (la más rápida)
+      let mejor=null,menorT=Infinity;
+      for(const area of libres){
+        const t=tiempoPromedioArea(area);
+        if(t<menorT){menorT=t;mejor=area;}
+      }
+      if(mejor) p.enterArea(mejor);
+    }
+    // Si no hay áreas libres, el paciente sigue esperando
+
+    // Actualizar estimados para la interfaz del paciente
+    for(const area of p.pendientes) p.estimados[area]=tiempoEsperaEstimado(area);
+  }
+}
+
+let lastStateHash='';
+function writeState(){
+  const allPatients={};
+  const queueCounts={};
+  for(const area of AREA_IDS) queueCounts[area]=patients.filter(p=>p.status==='waiting'&&p.pendientes.includes(area)).length;
+  for(const p of patients){
+    const snap=p.toSnapshot();
+    snap.queueAhead=queueCounts;
+    allPatients[p.id]=snap;
+  }
+  const sucursal=document.getElementById('sucursalSel').value;
+  // Solo escribir si los datos cambiaron
+  const hash=JSON.stringify({simTime,patients:allPatients});
+  if(hash===lastStateHash) return;
+  lastStateHash=hash;
+  update(ref(db,'clinica_sim'),{
+    simTime,sucursal,
+    patients: allPatients,
+    _t: Date.now()
+  });
+}
+
+function tick(){
+  simTime++;
+  for(const p of patients) p.tick();
+  tryAssign();
+  // Actualizar estimados de espera para todos los pacientes en fila
+  for(const p of patients){
+    if(p.status==='waiting'){
+      for(const area of p.pendientes){
+        p.estimados[area]=tiempoEsperaEstimado(area);
+      }
+    }
+  }
+  // No eliminar pacientes con status=done — se mantienen para encuesta de satisfacción
+  writeState();
+  updateUI();
+}
+
+// ── REGISTRO DE PACIENTES ──
+let selectedCita=new Set();
+let selectedExtra=new Set();
+
+function openRegister(){
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('regNombre').value='';
+  document.getElementById('regEdad').value='';
+  document.getElementById('regError').textContent='';
+  document.getElementById('regSangradoField').style.display='none';
+  document.getElementById('citaFields').style.display='none';
+  document.getElementById('folioFields').style.display='none';
+  document.getElementById('manualFields').style.display='block';
+  document.getElementById('citaPreviaField').style.display='block';
+  document.getElementById('regFolio').value='';
+  document.getElementById('folioStatus').textContent='';
+  folioActual=null;
+  selectedEstudios=new Set();
+  selectedCita=new Set();
+  selectedExtra=new Set();
+  document.querySelector('input[name="tipoReg"][value="sinFolio"]').checked=true;
+  document.querySelector('input[name="cita"][value="no"]').checked=true;
+  document.querySelector('input[name="puntual"][value="si"]').checked=true;
+  document.querySelector('input[name="sangrado"][value="no"]').checked=true;
+  // Generar checkboxes para ambos grupos
+  for(const contId of ['regEstudiosCita','regEstudiosExtra']){
+    const cont=document.getElementById(contId);
+    cont.innerHTML='';
+    for(const area of AREA_IDS){
+      const div=document.createElement('div');
+      div.className='modal-check';
+      div.dataset.area=area;
+      div.dataset.group=contId;
+      div.onclick=()=>toggleEstudio(area,div,contId);
+      div.innerHTML=`${ICONS[area]||''} ${area}`;
+      cont.appendChild(div);
+    }
+  }
+  toggleCitaFields();
+  document.getElementById('regNombre').focus();
+}
+
+function closeRegister(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function toggleCitaFields(){
+  const tieneCita=document.querySelector('input[name="cita"]:checked').value==='si';
+  document.getElementById('citaFields').style.display=tieneCita?'block':'none';
+  document.getElementById('lblExtras').textContent=tieneCita?'Consultas / servicios extra (sin cita)':'Estudios solicitados';
+  if(!tieneCita){selectedCita=new Set();document.querySelectorAll('#regEstudiosCita .modal-check').forEach(e=>e.classList.remove('sel'));}
+}
+
+function toggleEstudio(area,el,group){
+  const set=group==='regEstudiosCita'?selectedCita:selectedExtra;
+  if(set.has(area)){set.delete(area);el.classList.remove('sel');}
+  else{set.add(area);el.classList.add('sel');}
+  // Combinar ambos sets
+  selectedEstudios=new Set([...selectedCita,...selectedExtra]);
+  document.getElementById('regSangradoField').style.display=selectedEstudios.has('Ultrasonido')?'block':'none';
+}
+
+function confirmarRegistro(){
+  const conFolio=document.querySelector('input[name="tipoReg"]:checked').value==='conFolio';
+  const errorEl=document.getElementById('regError');
+  let nombre,sexo,edad;
+
+  if(conFolio){
+    if(!folioActual){errorEl.textContent='⚠ Busca un folio válido primero';return;}
+    nombre=folioActual.nombre;
+    sexo=folioActual.sexo;
+    edad=folioActual.edad;
+  } else {
+    nombre=document.getElementById('regNombre').value.trim();
+    const sexoEl=document.querySelector('input[name="sexo"]:checked');
+    edad=parseInt(document.getElementById('regEdad').value)||0;
+    if(!nombre){errorEl.textContent='⚠ Ingresa el nombre del paciente';return;}
+    if(!sexoEl){errorEl.textContent='⚠ Selecciona el sexo del paciente';return;}
+    if(!edad||edad<1){errorEl.textContent='⚠ Ingresa la edad del paciente';return;}
+    sexo=sexoEl.value;
+  }
+
+  selectedEstudios=new Set([...selectedCita,...selectedExtra]);
+  if(selectedEstudios.size===0){errorEl.textContent='⚠ Selecciona al menos un estudio';return;}
+
+  const citaPrevia=document.querySelector('input[name="cita"]:checked').value==='si';
+  const puntual=citaPrevia?document.querySelector('input[name="puntual"]:checked').value:'na';
+  const sangrado=selectedEstudios.has('Ultrasonido')
+    ? document.querySelector('input[name="sangrado"]:checked').value==='si':false;
+
+  pid++;totalLlegados++;
+  const servicios=[...selectedEstudios];
+  const estudiosCita=[...selectedCita];
+  const estudiosExtra=[...selectedExtra];
+  const newPatient=new Patient(pid,nombre,sexo,edad,servicios,estudiosCita,estudiosExtra,citaPrevia,puntual,sangrado);
+  // Calcular estimados inmediatamente
+  for(const area of newPatient.pendientes) newPatient.estimados[area]=tiempoEsperaEstimado(area);
+  patients.push(newPatient);
+
+  closeRegister();
+  if(!running){running=true;startLoop();document.getElementById('pauseBtn').textContent='⏸ Pausar';}
+  tryAssign();writeState();updateUI();
+}
+
+function togglePause(){
+  const btn=document.getElementById('pauseBtn');
+  if(running){
+    running=false;
+    clearInterval(itvl);
+    btn.textContent='▶ Continuar';
+  } else {
+    running=true;
+    startLoop();
+    btn.textContent='⏸ Pausar';
+  }
+}
+
+function selectPatient(id){
+  selectedPid=id;
+  document.querySelectorAll('.pb').forEach(b=>b.classList.toggle('sel',parseInt(b.dataset.pid)===id));
+  const p=patients.find(x=>x.id===id);
+  if(p){
+    const hist=p.historial.length?p.historial.map(h=>`<b>${h.area}</b> ${h.mins} min`).join(' → '):'—';
+    const pend=p.pendientes.length?p.pendientes.join(' → '):'ninguno';
+    const cur=p.status==='called'?`<b>${p.currentArea}</b> 📍 Dirigiéndose al consultorio`
+             :p.status==='served'?`<b>${p.currentArea}</b> ⏱${p.timeLeft} min transcurridos`
+             :'en espera';
+    const cita=p.tipoCita==='urgente'?'🚨 Urgente':(p.tipoCita==='cita'?(p.puntual==='no'?'⏰ Cita (tarde)':'✅ Cita puntual'):'🚶 Sin cita');
+    const sang=p.sangrado?'· <span style="color:var(--danger)">⚠ Sangrado</span>':'';
+    const sexEdad=`${p.sexo==='M'?'👩':'👨'} ${p.edad} años`;
+    document.getElementById('infoBox').innerHTML=`<b>${p.nombre}</b> (T${p.id}) · ${sexEdad} · ${cita} ${sang}<br>Estado: ${cur}<br>Visitó: ${hist}<br>Pendiente: ${pend}`;
+  }
+  writeState();
+}
+
+function updateUI(){
+  const h=String(Math.floor(simTime/60)).padStart(2,'0');
+  const m=String(simTime%60).padStart(2,'0');
+  document.getElementById('clk').textContent=`T: ${h}h${m}m`;
+  document.getElementById('sT').textContent=totalLlegados;
+  document.getElementById('sA').textContent=patients.filter(p=>p.status==='served'||p.status==='called').length;
+  document.getElementById('sW').textContent=patients.filter(p=>p.status==='waiting').length;
+  document.getElementById('sC').textContent=completados;
+
+  renderBubbles('wBub',patients.filter(p=>p.status==='waiting'),null);
+  document.getElementById('wc').textContent=patients.filter(p=>p.status==='waiting').length;
+
+  const ac=document.getElementById('areasDiv');
+  ac.innerHTML='';
+  for(const area of AREA_IDS){
+    const inArea=patients.filter(p=>p.currentArea===area&&(p.status==='served'||p.status==='called'));
+    const cap=staffMap[area];
+    const pct=cap>0?Math.min(100,Math.round(inArea.length/cap*100)):0;
+    const div=document.createElement('div');
+    div.className='acard';
+    div.innerHTML=`
+      <div class="ahead">
+        <div class="aname"><div class="adot" style="background:${COLORS[area]}"></div>${area}</div>
+        <div class="ameta">
+          <span>${inArea.length}/${cap}</span>
+          <div class="sc2">
+            <button class="sb" onclick="chStaff('${area}',-1)">−</button>
+            <span class="sn">${staffMap[area]}</span>
+            <button class="sb" onclick="chStaff('${area}',+1)">+</button>
+            <span style="font-size:9px;color:var(--text3)">consultorios</span>
+          </div>
+        </div>
+      </div>
+      <div id="b_${area}" class="pbg" style="min-height:24px"></div>
+      <div class="cbar"><div class="cf" style="width:${pct}%;background:${COLORS[area]}"></div></div>`;
+    ac.appendChild(div);
+    renderBubbles('b_'+area,inArea,COLORS[area]);
+  }
+}
+
+function renderBubbles(cid,list,color){
+  const c=document.getElementById(cid);
+  if(!c) return;
+  const newIds=list.map(p=>p.id).join(',');
+  if(c.dataset.ids===newIds) return;
+  c.dataset.ids=newIds;
+  c.innerHTML='';
+  if(!list.length){
+    const e=document.createElement('span');
+    e.style.cssText='font-size:10px;color:var(--text3);padding:3px 0;display:block';
+    e.textContent='vacío';c.appendChild(e);return;
+  }
+  for(const p of list){
+    const col=color||(p.pendientes[0]?COLORS[p.pendientes[0]]:'#888');
+    const b=document.createElement('div');
+    b.className='pb'+(p.id===selectedPid?' sel':'')+(p.sangrado?' urgent':'');
+    b.dataset.pid=p.id;
+    b.style.cssText=`background:${col}22;border-color:${col};color:${col}`;
+    const pend=p.pendientes.join(', ')||'ninguno';
+    const hist=p.historial.map(h=>h.area).join(', ')||'—';
+    b.innerHTML=`${p.id}<span class="tt"><b>${p.nombre}</b> (T${p.id})${p.status==='served'?' ⏱'+p.timeLeft+' min':''}<br>Visitó: ${hist}<br>Pendiente: ${pend}</span>`;
+    b.onclick=()=>selectPatient(p.id);
+    c.appendChild(b);
+  }
+}
+
+function chStaff(area,d){
+  staffMap[area]=Math.max(1,Math.min(5,staffMap[area]+d));
+  tryAssign();updateUI();
+}
+function startLoop(){clearInterval(itvl);itvl=setInterval(tick,1000);}
+function resetSim(){
+  clearInterval(itvl);running=false;
+  patients=[];pid=0;simTime=0;
+  completados=0;totalLlegados=0;lastDecision=null;selectedPid=null;
+  for(const a of AREA_IDS){tiemposReales[a]=[];tiemposEspera[a]=[];}
+  staffMap=Object.assign({},DEFAULT_CAPACITY);
+  document.getElementById('pauseBtn').textContent='⏸ Pausar';
+  document.getElementById('infoBox').textContent='Toca cualquier burbuja para ver la info del paciente.';
+  remove(ref(db,'clinica_sim'));
+  updateUI();
+}
+
+initEstados();
+resetSim();
+
+// ── Escuchar señales de "estudio completado" desde la app del paciente ──
+onValue(ref(db,'clinica_sim/completions'),(snapshot)=>{
+  if(!snapshot.exists()) return;
+  const completions=snapshot.val();
+  let changed=false;
+  for(const [pid,data] of Object.entries(completions)){
+    const p=patients.find(x=>x.id===parseInt(pid));
+    if(p&&p.status==='served'){
+      p.historial[p.historial.length-1].mins=p.timeLeft;
+      p.completarEstudio();
+      changed=true;
+    }
+  }
+  if(changed){
+    remove(ref(db,'clinica_sim/completions'));
+    tryAssign();
+    writeState();
+    updateUI();
+  }
+});
+
+// ── Escuchar señales de "ya llegué al consultorio" ──
+onValue(ref(db,'clinica_sim/arrivals'),(snapshot)=>{
+  if(!snapshot.exists()) return;
+  const arrivals=snapshot.val();
+  let changed=false;
+  for(const [pid,data] of Object.entries(arrivals)){
+    const p=patients.find(x=>x.id===parseInt(pid));
+    if(p&&p.status==='called'){
+      p.confirmarLlegada();
+      changed=true;
+    }
+  }
+  if(changed){
+    remove(ref(db,'clinica_sim/arrivals'));
+    writeState();
+    updateUI();
+  }
+});
+</script>
+</body>
+</html>

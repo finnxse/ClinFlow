@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Consultorio — Salud Digna</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;--primary:#16a34a;--bg:#f0fdf4;--card:#fff;--text:#0f2417;--text2:#4a7c59;--text3:#86b898;--border:#d4eadd;--danger:#dc2626;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);font-size:15px;color:var(--text);background:var(--bg);min-height:100vh}
+.topbar{background:var(--card);border-bottom:2px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+.topbar-title{font-weight:800;font-size:14px;color:var(--primary);letter-spacing:-.02em}
+.topbar-sub{font-size:10px;color:var(--text3);font-weight:500}
+.sel{padding:6px 10px;font-family:var(--font);font-size:12px;border-radius:8px;border:1.5px solid var(--border);color:var(--text2);cursor:pointer;outline:none;background:var(--card)}
+.sel:focus{border-color:var(--primary)}
+.badge-suc{font-size:10px;color:var(--text3);font-family:var(--mono);margin-left:auto}
+/* Area cards */
+.area-grid{padding:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.area-chip{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:var(--card);transition:all .15s;display:flex;align-items:center;gap:6px}
+.area-chip:hover{border-color:var(--primary)}
+.area-chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* Main content */
+.content{padding:0 12px 24px;max-width:600px;margin:0 auto}
+.section-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin:16px 0 8px;padding:0 4px}
+/* Patient row */
+.pat-row{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;transition:all .15s}
+.pat-row.called{border-color:#facc15;background:#fefce8}
+.pat-row.served{border-color:#16a34a;background:#ecfdf5}
+.pat-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.pat-name{font-weight:700;font-size:14px;flex:1}
+.pat-turno{font-family:var(--mono);font-size:11px;color:var(--text3);font-weight:500}
+.pat-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;letter-spacing:.02em}
+.pat-badge.urgente{background:#fef2f2;color:var(--danger)}
+.pat-badge.cita{background:#eff6ff;color:#2563eb}
+.pat-badge.walkin{background:#f0efec;color:#888}
+.pat-info{font-size:11px;color:var(--text2);line-height:1.5}
+.pat-actions{display:flex;gap:6px;margin-top:8px}
+.btn-act{flex:1;padding:10px 8px;border-radius:10px;border:none;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.02em}
+.btn-act:active{transform:scale(0.97)}
+.btn-llegada{background:#fef9c3;color:#854d0e;border:1.5px solid #facc15}
+.btn-finalizar{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 2px 8px #16a34a33}
+.btn-finalizar:hover{box-shadow:0 4px 14px #16a34a55}
+/* Delay button */
+.delay-bar{padding:10px 12px;display:flex;align-items:center;gap:8px}
+.btn-delay{flex:1;padding:10px;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:2px solid #fca5a5;background:#fff;color:var(--danger)}
+.btn-delay.active{background:#fef2f2;border-color:var(--danger);animation:pulse-delay 2s infinite}
+@keyframes pulse-delay{0%,100%{opacity:1}50%{opacity:.7}}
+.btn-delay-off{flex:1;padding:10px;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:var(--card);color:var(--text2)}
+/* Stats */
+.mini-stats{display:flex;gap:8px;padding:4px 12px;flex-wrap:wrap}
+.mini-stat{font-size:11px;font-weight:600;color:var(--text2);background:var(--card);border:1.5px solid var(--border);padding:4px 10px;border-radius:8px}
+.mini-stat b{color:var(--text);font-size:13px}
+/* Empty */
+.empty{text-align:center;padding:40px 20px;color:var(--text3);font-size:13px}
+.empty-icon{font-size:36px;margin-bottom:8px}
+/* Intermittent patient */
+.pat-row.intermitente{border-style:dashed;border-color:#d4d3ce;background:#fafaf8;opacity:.85}
+.pat-services{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.svc-tag{font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;letter-spacing:.02em}
+.svc-tag.current{background:#dcfce7;color:#16a34a;border:1px solid #86efac}
+.svc-tag.pending{background:#f0efec;color:#888;border:1px solid #d4d3ce}
+.svc-tag.this-area{background:#eff6ff;color:#2563eb;border:1px solid #93c5fd}
+.intermitente-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;background:#fef9c3;color:#854d0e;border:1px solid #facc15}
+/* No area selected */
+.no-area{text-align:center;padding:60px 20px}
+.no-area-icon{font-size:48px;margin-bottom:12px}
+.no-area-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px}
+.no-area-sub{font-size:13px;color:var(--text3);max-width:280px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">🏥 Panel de Consultorio</div>
+    <div class="topbar-sub">Controla el flujo de pacientes en tu área</div>
+  </div>
+  <div class="badge-suc" id="sucursalBadge">Sincronizando...</div>
+</div>
+
+<div class="area-grid" id="areaGrid"></div>
+
+<div id="mainContent">
+  <div class="no-area" id="noAreaMsg">
+    <div class="no-area-icon">👆</div>
+    <div class="no-area-title">Selecciona tu área</div>
+    <div class="no-area-sub">Elige el servicio en el que estás trabajando para ver los pacientes asignados.</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDmY0aplp08pEj-YBuNqOgLXbn2wKqxw-Y",
+  authDomain: "clinflow-b3f3c.firebaseapp.com",
+  projectId: "clinflow-b3f3c",
+  databaseURL: "https://clinflow-b3f3c-default-rtdb.firebaseio.com",
+  storageBucket: "clinflow-b3f3c.firebasestorage.app",
+  messagingSenderId: "876687888739",
+  appId: "1:876687888739:web:71396b61ce552d3fa74356"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const AREA_IDS=["Laboratorio","Densitometria","Mastografia","Papanicolaou","Rayos X","Ultrasonido","Electrocardiograma","Tomografia","Resonancia Magnetica","Nutricion","Examen de la Vista"];
+const ICONS={"Laboratorio":"🧪","Densitometria":"🦴","Mastografia":"🩺","Papanicolaou":"🔬","Rayos X":"☢️","Ultrasonido":"📡","Electrocardiograma":"❤️","Tomografia":"🧠","Resonancia Magnetica":"🧲","Nutricion":"🥗","Examen de la Vista":"👁"};
+const COLORS={"Laboratorio":"#2563EB","Densitometria":"#7C3AED","Mastografia":"#DB2777","Papanicolaou":"#E11D48","Rayos X":"#EA580C","Ultrasonido":"#059669","Electrocardiograma":"#0891B2","Tomografia":"#4F46E5","Resonancia Magnetica":"#7E22CE","Nutricion":"#16A34A","Examen de la Vista":"#D97706"};
+
+let selectedArea=null;
+let currentData=null;
+let delayActive={};
+
+// Render area chips
+function renderAreaChips(){
+  const grid=document.getElementById('areaGrid');
+  grid.innerHTML='';
+  for(const area of AREA_IDS){
+    const chip=document.createElement('div');
+    chip.className='area-chip'+(selectedArea===area?' active':'');
+    chip.innerHTML=`${ICONS[area]||''} ${area}`;
+    chip.onclick=()=>{selectedArea=area;renderAreaChips();renderContent();};
+    grid.appendChild(chip);
+  }
+}
+
+function confirmarLlegada(pid){
+  set(ref(db,`clinica_sim/arrivals/${pid}`),{arrivedAt:Date.now()});
+}
+
+function finalizarEstudio(pid){
+  set(ref(db,`clinica_sim/completions/${pid}`),{completedAt:Date.now()});
+}
+
+function toggleDelay(area){
+  if(delayActive[area]){
+    remove(ref(db,`clinica_sim/delays/${area}`));
+    delayActive[area]=false;
+  } else {
+    set(ref(db,`clinica_sim/delays/${area}`),{since:Date.now()});
+    delayActive[area]=true;
+  }
+  lastRenderHash='';
+  renderContent();
+}
+
+window.confirmarLlegada=confirmarLlegada;
+window.finalizarEstudio=finalizarEstudio;
+window.toggleDelay=toggleDelay;
+
+function renderContent(){
+  const main=document.getElementById('mainContent');
+  if(!selectedArea){
+    main.innerHTML=`<div class="no-area" id="noAreaMsg">
+      <div class="no-area-icon">👆</div>
+      <div class="no-area-title">Selecciona tu área</div>
+      <div class="no-area-sub">Elige el servicio en el que estás trabajando para ver los pacientes asignados.</div>
+    </div>`;
+    return;
+  }
+  if(!currentData||!currentData.patients){
+    main.innerHTML=`<div class="empty"><div class="empty-icon">⏳</div>Esperando datos de la simulación...<br>Asegúrate de que el panel del personal esté activo.</div>`;
+    return;
+  }
+
+  const patients=currentData.patients;
+  const allPats=Object.values(patients);
+
+  // Patients in this area (called or served)
+  const inArea=allPats.filter(p=>p.currentArea===selectedArea&&(p.status==='called'||p.status==='served'));
+  // Patients waiting and available for this area
+  const waiting=allPats.filter(p=>p.status==='waiting'&&p.pendientes&&p.pendientes.includes(selectedArea));
+  // Intermittent: currently in ANOTHER area but have this area pending
+  const intermitentes=allPats.filter(p=>
+    (p.status==='served'||p.status==='called')&&
+    p.currentArea!==selectedArea&&
+    p.pendientes&&p.pendientes.includes(selectedArea)
+  );
+  // Sort both by priority
+  const PUNTAJE={urgente:1000,cita:500,walkin:10};
+  const sortByPri=(a,b)=>{
+    let sa=(PUNTAJE[b.tipoCita]||10)+(b.sangrado?2000:0);
+    let sb=(PUNTAJE[a.tipoCita]||10)+(a.sangrado?2000:0);
+    return sa-sb;
+  };
+  waiting.sort(sortByPri);
+  intermitentes.sort(sortByPri);
+
+  const isDelay=delayActive[selectedArea]||false;
+  const col=COLORS[selectedArea]||'#888';
+
+  let html=`
+    <div class="mini-stats">
+      <div class="mini-stat">En área: <b>${inArea.length}</b></div>
+      <div class="mini-stat">Disponibles: <b>${waiting.length}</b></div>
+      <div class="mini-stat">Intermitentes: <b>${intermitentes.length}</b></div>
+      <div class="mini-stat" style="color:${col}">● ${selectedArea}</div>
+    </div>
+    <div class="delay-bar">
+      ${isDelay
+        ?`<button class="btn-delay active" onclick="toggleDelay('${selectedArea}')">⚠️ Demora activa — Clic para desactivar</button>`
+        :`<button class="btn-delay-off" onclick="toggleDelay('${selectedArea}')">⚠️ Avisar demora a pacientes en fila</button>`
+      }
+    </div>`;
+
+  // In-area patients (called/served)
+  if(inArea.length>0){
+    html+=`<div class="section-lbl">En consultorio (${inArea.length})</div>`;
+    for(const p of inArea){
+      const isCalled=p.status==='called';
+      const sexIcon=p.sexo==='M'?'👩':'👨';
+      const tipoBadge=p.tipoCita==='urgente'
+        ?'<span class="pat-badge urgente">🚨 Urgente</span>'
+        :p.tipoCita==='cita'?'<span class="pat-badge cita">✅ Cita</span>'
+        :'<span class="pat-badge walkin">🚶 Sin cita</span>';
+      const sangBadge=p.sangrado?'<span class="pat-badge urgente">⚠ Sangrado</span>':'';
+
+      let actionBtn='';
+      if(isCalled){
+        actionBtn=`<button class="btn-act btn-llegada" onclick="confirmarLlegada(${p.id})">📍 Confirmar llegada</button>`;
+      } else {
+        actionBtn=`<button class="btn-act btn-finalizar" onclick="finalizarEstudio(${p.id})">✓ Finalizar estudio · ⏱${p.timeLeft} min</button>`;
+      }
+
+      html+=`<div class="pat-row ${isCalled?'called':'served'}">
+        <div class="pat-top">
+          <div class="pat-name">${sexIcon} ${p.nombre||'Paciente'}</div>
+          <div class="pat-turno">T${p.id}</div>
+          ${tipoBadge}${sangBadge}
+        </div>
+        <div class="pat-info">${p.edad||'—'} años · ${isCalled?'📍 Dirigiéndose al consultorio':'⏱ En atención ('+p.timeLeft+' min)'}</div>
+        <div class="pat-actions">${actionBtn}</div>
+      </div>`;
+    }
+  }
+
+  // Waiting patients (disponibles)
+  if(waiting.length>0){
+    html+=`<div class="section-lbl">🟢 Disponibles en fila (${waiting.length})</div>`;
+    for(const p of waiting){
+      const sexIcon=p.sexo==='M'?'👩':'👨';
+      const tipoBadge=p.tipoCita==='urgente'
+        ?'<span class="pat-badge urgente">🚨 Urgente</span>'
+        :p.tipoCita==='cita'?'<span class="pat-badge cita">✅ Cita</span>'
+        :'<span class="pat-badge walkin">🚶 Sin cita</span>';
+      const sangBadge=p.sangrado?'<span class="pat-badge urgente">⚠ Sangrado</span>':'';
+      const est=p.estimados?.[selectedArea];
+      const estStr=est?`· ~${Math.round(est)} min espera`:'';
+      // Mostrar otros servicios pendientes
+      const otrosPend=(p.pendientes||[]).filter(a=>a!==selectedArea);
+      const svcTags=otrosPend.map(a=>`<span class="svc-tag pending">${ICONS[a]||''} ${a}</span>`).join('');
+      const svcHTML=otrosPend.length?`<div class="pat-services"><span class="svc-tag this-area">${ICONS[selectedArea]||''} ${selectedArea}</span>${svcTags}</div>`:'';
+
+      html+=`<div class="pat-row">
+        <div class="pat-top">
+          <div class="pat-name">${sexIcon} ${p.nombre||'Paciente'}</div>
+          <div class="pat-turno">T${p.id}</div>
+          ${tipoBadge}${sangBadge}
+        </div>
+        <div class="pat-info">${p.edad||'—'} años ${estStr}</div>
+        ${svcHTML}
+      </div>`;
+    }
+  }
+
+  // Intermittent patients (in another service but have this area pending)
+  if(intermitentes.length>0){
+    html+=`<div class="section-lbl">🟡 Intermitentes — en otro servicio (${intermitentes.length})</div>`;
+    for(const p of intermitentes){
+      const sexIcon=p.sexo==='M'?'👩':'👨';
+      const tipoBadge=p.tipoCita==='urgente'
+        ?'<span class="pat-badge urgente">🚨 Urgente</span>'
+        :p.tipoCita==='cita'?'<span class="pat-badge cita">✅ Cita</span>'
+        :'<span class="pat-badge walkin">🚶 Sin cita</span>';
+      const sangBadge=p.sangrado?'<span class="pat-badge urgente">⚠ Sangrado</span>':'';
+      // Show current area + all pending
+      const curArea=p.currentArea||'—';
+      const otrosPend=(p.pendientes||[]).filter(a=>a!==selectedArea);
+      const svcTags=otrosPend.map(a=>`<span class="svc-tag pending">${ICONS[a]||''} ${a}</span>`).join('');
+
+      html+=`<div class="pat-row intermitente">
+        <div class="pat-top">
+          <div class="pat-name">${sexIcon} ${p.nombre||'Paciente'}</div>
+          <div class="pat-turno">T${p.id}</div>
+          <span class="intermitente-badge">Intermitente</span>
+          ${tipoBadge}${sangBadge}
+        </div>
+        <div class="pat-info">${p.edad||'—'} años · Actualmente en: <b>${curArea}</b> (${p.status==='served'?'⏱ '+p.timeLeft+' min':'dirigiéndose'})</div>
+        <div class="pat-services">
+          <span class="svc-tag current">${ICONS[curArea]||''} ${curArea} (actual)</span>
+          <span class="svc-tag this-area">${ICONS[selectedArea]||''} ${selectedArea} (pendiente)</span>
+          ${svcTags}
+        </div>
+      </div>`;
+    }
+  }
+
+  if(inArea.length===0&&waiting.length===0&&intermitentes.length===0){
+    html+=`<div class="empty"><div class="empty-icon">✨</div>No hay pacientes en ${selectedArea} en este momento.</div>`;
+  }
+
+  main.innerHTML=`<div class="content">${html}</div>`;
+}
+
+let lastRenderHash='';
+function renderIfChanged(){
+  if(!selectedArea||!currentData) {renderContent();return;}
+  const patients=currentData.patients||{};
+  const relevant=Object.values(patients).filter(p=>
+    (p.currentArea===selectedArea)||
+    (p.status==='waiting'&&p.pendientes&&p.pendientes.includes(selectedArea))||
+    (p.pendientes&&p.pendientes.includes(selectedArea))
+  );
+  const hash=JSON.stringify({relevant,delays:delayActive});
+  if(hash===lastRenderHash) return;
+  lastRenderHash=hash;
+  renderContent();
+}
+
+// Listen to Firebase data
+onValue(ref(db,'clinica_sim'),(snapshot)=>{
+  if(snapshot.exists()){
+    currentData=snapshot.val();
+    const suc=currentData.sucursal||'—';
+    document.getElementById('sucursalBadge').textContent=`📍 ${suc}`;
+    // Leer delays desde el mismo snapshot
+    delayActive={};
+    if(currentData.delays){
+      for(const area of Object.keys(currentData.delays)) delayActive[area]=true;
+    }
+    renderIfChanged();
+  }
+});
+
+renderAreaChips();
+</script>
+</body>
+</html>
